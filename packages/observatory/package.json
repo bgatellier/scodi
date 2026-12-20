@@ -1,6 +1,6 @@
 {
   "name": "@scodi/observatory",
-  "version": "4.0.1",
+  "version": "0.1.0",
   "description": "Analyses URLs with Mozilla Observatory",
   "homepage": "https://github.com/bgatellier/scodi",
   "bugs": {

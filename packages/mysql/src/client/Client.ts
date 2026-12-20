@@ -5,6 +5,7 @@ import {
 	ReportEntity,
 	type Result,
 	ServiceEntity,
+	ServiceEntitySchema,
 } from "@scodi/common";
 import databaseConfig from "../config/mikro-orm.config.js";
 
@@ -32,7 +33,8 @@ export class MySQLClient {
 		const em = await this.getOrCreateEntityManager();
 		const orm = await this.getOrCreateOrm();
 
-		em.persist(reportEntity).flush();
+		em.persist(reportEntity);
+		await em.flush();
 
 		return orm.close();
 	}
@@ -82,7 +84,7 @@ export class MySQLClient {
 	): Promise<ServiceEntity> {
 		const em = await this.getOrCreateEntityManager();
 
-		const serviceEntity = await em.findOne(ServiceEntity, {
+		const serviceEntity = await em.findOne(ServiceEntitySchema, {
 			name: service.name,
 		});
 
