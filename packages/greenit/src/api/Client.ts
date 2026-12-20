@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import {
 	type GreenITConfig,
 	type GreenITReport,
@@ -15,8 +15,6 @@ import { translator } from "greenit-analysis-cli/src/cli-core/translator.js";
 import puppeteer from "puppeteer-core";
 import { GreenITError } from "../error/GreenITError.js";
 
-const __dirname = fileURLToPath(new URL(".", import.meta.url));
-
 const DEFAULT_OPTIONS: Options = {
 	ci: true,
 	device: "desktop",
@@ -30,8 +28,15 @@ export async function requestResult(
 	config: GreenITConfig,
 	verbose: boolean,
 ): Promise<GreenITReport["result"]> {
+	// Resolve the greenit-analysis-cli directory with createRequire: the build
+	// bundles every source file into lib/index.js, so a path relative to the
+	// current module would not point to the dependency anymore.
 	const executablePath = getPuppeteerBrowserExecutablePath(
-		join(__dirname, "../../node_modules/greenit-analysis-cli"),
+		dirname(
+			createRequire(import.meta.url).resolve(
+				"greenit-analysis-cli/package.json",
+			),
+		),
 		GreenITError,
 		verbose,
 	);
