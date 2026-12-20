@@ -1,0 +1,23 @@
+name: scodi-db
+
+# MySQL database for the docker e2e tests, modeled on test/compose.yaml.
+# The @scodi/mysql listener module stores the analysis results in it.
+# Start it with `moon run db:up`.
+
+services:
+  mysql:
+    image: mysql:5.7
+    container_name: scodi-mysql
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: scodi
+      MYSQL_USER: login
+      MYSQL_PASSWORD: password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 10s

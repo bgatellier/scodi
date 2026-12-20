@@ -1,0 +1,23 @@
+project:
+  description: Provides a MySQL database for the docker e2e tests
+  title: Scodi MySQL (docker e2e)
+stack: infrastructure
+tags:
+- scodi
+layer: automation
+
+# The global tasks target TypeScript packages: inherit none of them.
+workspace:
+  inheritedTasks:
+    include: []
+
+tasks:
+  up:
+    command: docker compose --file compose.yaml up --detach --wait
+    options:
+      cache: false
+
+  down:
+    command: docker compose --file compose.yaml down --volumes
+    options:
+      cache: false
