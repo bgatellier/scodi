@@ -29,9 +29,6 @@
   "files": [
     "lib/**/*"
   ],
-  "scripts": {
-    "prepublishOnly": "moon run common:build"
-  },
   "dependencies": {
     "@mikro-orm/core": "catalog:",
     "ajv": "catalog:",
