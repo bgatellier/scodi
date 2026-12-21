@@ -28,4 +28,13 @@ tasks:
     command: bun pm pack
     deps:
     - target: build
+  publish:
+    command: bun publish
+    deps:
+    - target: build
+    options:
+      # Publishing is a side effect: never skip it because of the cache.
+      # The registry URL and the auth token are provided by the caller
+      # (args `-- --registry <url>`, env `NPM_CONFIG_TOKEN`).
+      cache: false
 
