@@ -1,22 +1,28 @@
-import { afterEach, beforeAll, describe, expect, it, mock } from "bun:test";
 import type { ModuleMetadata } from "@scodi/common";
 import type { createJsonReports } from "greenit-analysis-cli/src/cli-core/analysis.js";
-import { fs as memfsFs, vol } from "memfs";
+import { vol } from "memfs";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GreenITModule } from "../src/GreenITModule.js";
 import { Conf, ErrorReport, SuccessReport } from "./data.js";
 
-const createJsonReportsMock = mock<typeof createJsonReports>();
-mock.module("greenit-analysis-cli/src/cli-core/analysis.js", () => ({
+const createJsonReportsMock = vi.hoisted(() =>
+	vi.fn<typeof createJsonReports>(),
+);
+
+vi.mock("greenit-analysis-cli/src/cli-core/analysis.js", () => ({
 	createJsonReports: createJsonReportsMock,
 }));
 
 // Redirect only readFileSync to the in-memory fs: other fs functions must keep
 // hitting the real fs (e.g. puppeteer checks the browser binary with existsSync)
-const realFs = process.getBuiltinModule("node:fs");
-mock.module("node:fs", () => ({
-	...realFs,
-	readFileSync: memfsFs.readFileSync,
-}));
+vi.mock("node:fs", async (importOriginal) => {
+	const realFs = await importOriginal<typeof import("node:fs")>();
+	const { fs: memfsFs } = await import("memfs");
+	return {
+		...realFs,
+		readFileSync: memfsFs.readFileSync,
+	};
+});
 
 describe("Run GreenIT analysis", () => {
 	beforeAll(() => {
@@ -28,7 +34,7 @@ describe("Run GreenIT analysis", () => {
 	});
 
 	afterEach(() => {
-		mock.restore();
+		vi.restoreAllMocks();
 	});
 
 	it("should run a successful analysis without thresholds", async () => {

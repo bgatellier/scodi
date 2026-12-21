@@ -1,8 +1,8 @@
 import { argv } from "node:process";
 import { Command } from "commander";
-// The build bundles every source file into lib/index.js, which flattens the
-// directory tree: a path relative to import.meta.url would not point to the
-// package.json anymore. Importing it inlines its content in the bundle.
+// Import the package.json to read the CLI version. The build (tsc) mirrors
+// the src/ directory tree in lib/, so this relative path resolves to the
+// package root from both src/ and lib/.
 import ownPackageJson from "../../../package.json" with { type: "json" };
 import { loadModulesMetadata } from "../../module/ModuleLoader.js";
 import {

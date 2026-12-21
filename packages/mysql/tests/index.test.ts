@@ -1,5 +1,5 @@
-import { describe, expect, it } from "bun:test";
 import type { ModuleMetadata } from "@scodi/common";
+import { describe, expect, it } from "vitest";
 import { initialize } from "../src/index.js";
 import { MySQLModule } from "../src/MySQLModule.js";
 

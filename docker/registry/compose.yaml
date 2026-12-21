@@ -1,6 +1,6 @@
 name: scodi-registry
 
-# Ephemeral verdaccio registry used to e2e test the docker image build:
+# Ephemeral verdaccio registry used to local test the docker image build:
 # the @scodi packages are published on it, then the image installs them from it.
 # Start it with `moon run registry:up`.
 

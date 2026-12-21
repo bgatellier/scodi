@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from "bun:test";
 import {
 	ReportEntity,
 	ServiceEntity,
 	ServiceEntitySchema,
 } from "@scodi/common";
+import { beforeEach, describe, expect, it } from "vitest";
 import { MySQLClient } from "../../src/client/Client.js";
 import {
 	closeMock,

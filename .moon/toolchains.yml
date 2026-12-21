@@ -1,15 +1,17 @@
 javascript:
-  packageManager: bun
+  packageManager: pnpm
   inferTasksFromScripts: false
   syncPackageManagerField: true
   syncProjectWorkspaceDependencies: true
 
-bun:
-  version: '1.4.4'
+# Toolchains are enabled here (empty objects) but their versions are
+# inherited from .prototools: proto is the single source of truth.
+node: {}
+pnpm: {}
 
 typescript:
-  # Packages are built with bun and no .d.ts is emitted, so project references
-  # would make tsc redirect to missing declaration outputs (TS6305). Workspace
-  # sources are resolved directly via "exports.types" in each package.json.
-  pruneProjectReferences: false
-  syncProjectReferences: false
+  # Project references are synced by moon into each package's tsconfig.json:
+  # cross-project types resolve through the referenced projects' declaration
+  # outputs (lib/*.d.ts, emitted by the build task).
+  pruneProjectReferences: true
+  syncProjectReferences: true

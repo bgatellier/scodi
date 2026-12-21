@@ -15,8 +15,8 @@ export function createDatabaseConfig<
 >(options: Partial<Options<D, EM>>): Partial<Options<D, EM>> {
 	options.dbName = DB_NAME;
 	// EntitySchema declares the column types explicitly: no metadata provider
-	// is needed, so the published (bundled) package works without the
-	// TypeScript sources of the entities.
+	// is needed, so the published package works without the TypeScript
+	// sources of the entities.
 	options.entities = [ReportEntitySchema, ServiceEntitySchema];
 
 	if (options.migrations) {

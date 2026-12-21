@@ -5,7 +5,7 @@
   "format": "biome",
   "changelog": "@changesets/cli/changelog",
   "commit": true,
-  "ignore": ["@config/typescript", "@scodi/test", "@types/greenit-analysis-cli"],
+  "ignore": ["@config/vitest", "@scodi/test", "@types/greenit-analysis-cli"],
   "fixed": [
     [
       "@scodi/api",

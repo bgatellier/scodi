@@ -1,13 +1,13 @@
-import { afterEach, describe, expect, it, mock } from "bun:test";
 import type { LighthouseConfig, ModuleMetadata } from "@scodi/common";
 import type { RunnerResult } from "lighthouse";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LighthouseModule } from "../src/LighthouseModule.js";
 import { Conf, SuccessRunnerResult } from "./data.js";
 
-const lighthouseMock = mock(
-	(): Promise<RunnerResult | undefined> => Promise.resolve(undefined),
+const lighthouseMock = vi.hoisted(() =>
+	vi.fn((): Promise<RunnerResult | undefined> => Promise.resolve(undefined)),
 );
-mock.module("lighthouse", () => ({
+vi.mock("lighthouse", () => ({
 	default: lighthouseMock,
 }));
 
@@ -22,7 +22,7 @@ const moduleMetadata: ModuleMetadata = {
 
 describe("Starts an analysis", () => {
 	afterEach(() => {
-		mock.restore();
+		vi.restoreAllMocks();
 	});
 
 	it("should run an analysis with a valid configuration", async () => {

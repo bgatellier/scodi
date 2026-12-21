@@ -6,12 +6,20 @@
 # located in its current working directory. This image therefore generates a
 # host package.json declaring the CLI and the selected modules, then installs
 # them from a registry.
-# https://bun.com/guides/ecosystem/docker
 
-FROM oven/bun:1.4.4-slim
+FROM node:22-slim
+
+# pnpm, pinned to the exact version the repository uses (.prototools).
+# The official pnpm image publishes exact, immutable version tags
+# (https://pnpm.io/docker#tags): its standalone binary is copied into this
+# image instead of being installed from the npm registry. The pnpm image does
+# not bundle Node.js, so the base image keeps providing it.
+# https://pnpm.io/docker#adding-pnpm-to-your-own-image
+COPY --from=ghcr.io/pnpm/pnpm:12.30.1 /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 # Registry the @scodi packages are installed from.
-# Point it to a verdaccio instance for e2e tests.
+# Point it to a verdaccio instance for local tests.
 ARG REGISTRY=https://registry.npmjs.org
 
 # Version or dist-tag of the @scodi packages to install.
@@ -20,68 +28,78 @@ ARG VERSION=latest
 # Space-separated ids of the modules to embed, mapped to @scodi/<id> packages.
 ARG MODULES="api greenit lighthouse mysql observatory ssllabs-server"
 
-# Chrome dependencies, required by the modules embedding a browser (greenit, lighthouse).
-# https://github.com/puppeteer/puppeteer/blob/main/docs/troubleshooting.md#chrome-doesnt-launch-on-linux
-# Package names follow Debian 13 (trixie). Libraries already provided by the base
-# image (libc6, libgcc-s1, libstdc++6, libuuid1) are omitted. libxshmfence1, libxss1
-# and libxtst6 are kept although Chrome 148 does not link them directly: they can
-# be dlopen'ed at runtime.
-# git is required to fetch the greenit-analysis-cli GitHub dependency.
+# Chrome for Testing and its system dependencies, required by the modules
+# embedding a browser (greenit, lighthouse). Installed with puppeteer's own
+# CLI, which reads the dependency list shipped inside Chrome for Testing
+# (deb.deps) and installs it with apt-get satisfy: that list is maintained by
+# the Chrome team instead of here. --install-deps requires root and an
+# up-to-date apt index (apt-get satisfy does not refresh it), hence this step
+# runs before USER node and before the index is cleaned.
+#
+# PUPPETEER_VERSION must match the full "puppeteer" package resolved when
+# installing the modules (24.43.1, transitively required by
+# greenit-analysis-cli through ^24.9.0). The modules resolve the browser path
+# at runtime with require('puppeteer').executablePath(), which derives it from
+# that version, and the puppeteer postinstall skips its Chrome download when
+# the same build is already present in PUPPETEER_CACHE_DIR. A mismatch is not
+# fatal (the postinstall downloads its own Chrome) but embeds two browsers.
+ARG PUPPETEER_VERSION=24.43.1
+
+# Shared with the puppeteer postinstall (which runs as the node user during
+# pnpm install) and with the runtime browser path resolution.
+ENV PUPPETEER_CACHE_DIR=/home/node/.cache/puppeteer
+
+# git fetches the greenit-analysis-cli GitHub dependency, and ca-certificates
+# so that git can verify the GitHub TLS certificate (slim images do not ship
+# them). PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD also applies to the
+# puppeteer postinstall that npx may run: only the full Chrome is used at
+# runtime, chrome-headless-shell would be dead weight (~260MB).
 RUN apt-get update && \
     apt-get -yq --no-install-recommends install \
+    ca-certificates \
     git \
-    libasound2t64 \
-    libatk-bridge2.0-0t64 \
-    libatk1.0-0t64 \
-    libatspi2.0-0t64 \
-    libcairo2 \
-    libcups2t64 \
-    libdbus-1-3 \
-    libdrm2 \
-    libexpat1 \
-    libgbm1 \
-    libglib2.0-0t64 \
-    libnspr4 \
-    libnss3 \
-    libpango-1.0-0 \
-    libx11-6 \
-    libxcb1 \
-    libxcomposite1 \
-    libxdamage1 \
-    libxext6 \
-    libxfixes3 \
-    libxi6 \
-    libxkbcommon0 \
-    libxrandr2 \
-    libxrender1 \
-    libxshmfence1 \
-    libxss1 \
-    libxtst6 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD=true npx --yes puppeteer@$PUPPETEER_VERSION browsers install chrome --install-deps && \
+    chown -R node:node /home/node/.cache && \
+    rm -rf /root/.npm && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
 
 # The CLI reads its host package.json and its .env file from the working directory.
-# Everything runs as the bun user so that the Chrome binary downloaded by the
-# puppeteer postinstall script is found at runtime.
+# Everything runs as the node user so that the Chrome binary installed above
+# is found at runtime.
 WORKDIR /usr/scodis
-RUN chown bun:bun /usr/scodis
-USER bun
+RUN chown node:node /usr/scodis
+USER node
 
 # Generate the host package.json declaring the CLI and the selected modules,
 # without installing anything yet: no lifecycle script runs at this stage.
 RUN set -- "@scodi/cli@$VERSION"; \
     for id in $MODULES; do set -- "$@" "@scodi/$id@$VERSION"; done; \
-    bun add --lockfile-only --registry="$REGISTRY" "$@"
+    node -e 'const fs = require("fs"); const dependencies = {}; for (const spec of process.argv.slice(1)) { const at = spec.lastIndexOf("@"); dependencies[spec.slice(0, at)] = spec.slice(at + 1); } fs.writeFileSync("package.json", JSON.stringify({ name: "scodi-host", private: true, dependencies }, null, 2) + "\n");' "$@"
 
-# Trust the packages whose lifecycle scripts must run at install time.
-# bun never trusts git dependencies by default (greenit-analysis-cli), and
-# declaring trustedDependencies replaces bun's default allowlist, so puppeteer
-# must be listed explicitly for its postinstall script to download the Chrome binary.
-RUN bun pm pkg set 'trustedDependencies[0]=greenit-analysis-cli' 'trustedDependencies[1]=puppeteer'
+# Allow the lifecycle scripts that must run at install time: the puppeteer
+# postinstall (skipped when Chrome is already in PUPPETEER_CACHE_DIR) and the
+# greenit-analysis-cli postinstall that builds the CLI. pnpm blocks dependency
+# build scripts by default (strictDepBuilds). https://pnpm.io/settings#allowbuilds
+#
+# A package name on its own never approves a git-hosted dependency: it must be
+# approved by its repository URL, which also covers github: dependencies
+# fetched as tarballs from codeload.github.com.
+# https://pnpm.io/settings/build#allowbuilds
+#
+# blockExoticSubdeps is disabled because pnpm >= 11 blocks transitive
+# dependencies from non-registry sources by default, and greenit-analysis-cli
+# is a GitHub dependency of the published @scodi/greenit.
+# https://pnpm.io/settings#blockexoticsubdeps
+RUN printf 'allowBuilds:\n  puppeteer: true\n  "greenit-analysis-cli@git+https://github.com/cnumr/GreenIT-Analysis-cli.git": true\nblockExoticSubdeps: false\n' > pnpm-workspace.yaml
 
 # Resolve and install the packages from the registry at build time.
-RUN bun install --registry="$REGISTRY" --production
+# PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD keeps the puppeteer postinstall
+# from downloading chrome-headless-shell (~260MB): the modules resolve the
+# browser path with require('puppeteer').executablePath(), which returns the
+# default browser (full Chrome), already installed above.
+RUN PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD=true pnpm install --registry="$REGISTRY" --prod
 
-ENTRYPOINT ["bun", "/usr/scodis/node_modules/@scodi/cli/bin/scodi.js"]
+ENTRYPOINT ["node", "/usr/scodis/node_modules/@scodi/cli/bin/scodi.js"]

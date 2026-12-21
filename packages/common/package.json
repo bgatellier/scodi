@@ -17,9 +17,10 @@
   ],
   "type": "module",
   "main": "lib/index.js",
+  "types": "lib/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     }
   },
@@ -37,18 +38,18 @@
     "pino-pretty": "catalog:"
   },
   "devDependencies": {
-    "@config/typescript": "workspace:*",
+    "@config/vitest": "workspace:*",
     "@fastify/cors": "catalog:",
-    "@types/bun": "catalog:",
     "@types/greenit-analysis-cli": "workspace:^",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "fastify": "catalog:",
     "lighthouse": "catalog:",
     "type-fest": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "engines": {
-    "bun": ">=1.0.0",
     "node": ">=22.12.0"
   }
 }

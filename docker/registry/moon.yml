@@ -1,6 +1,6 @@
 project:
-  description: Provides an ephemeral verdaccio registry for the docker e2e tests
-  title: Scodi Registry (docker e2e)
+  description: Provides an ephemeral verdaccio registry for the docker local tests
+  title: Scodi Registry (docker local)
 stack: infrastructure
 tags:
 - scodi
@@ -24,11 +24,20 @@ tasks:
     options:
       cache: false
 
-  # Populate the local verdaccio registry with the @scodi packages, reusing
-  # the packages' publish task (see publish.sh).
+  # Populate the local verdaccio registry with the @scodi packages (see
+  # publish.sh). The packages must be built first: publish.sh packs their
+  # lib/ output.
   populate:
     command: bash publish.sh
     deps:
     - up
+    - api:build
+    - cli:build
+    - common:build
+    - greenit:build
+    - lighthouse:build
+    - mysql:build
+    - observatory:build
+    - ssllabs-server:build
     options:
       cache: false

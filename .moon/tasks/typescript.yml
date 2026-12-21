@@ -1,4 +1,4 @@
-# Tasks for TypeScript packages only (tsc, bun build, biome, bun test...).
+# Tasks for TypeScript packages only (tsc, vitest, biome...).
 # Scoped with inheritedBy so that docker projects (language: unknown)
 # do not inherit them: biome only lints TypeScript files (see the
 # files.includes patterns in biome.jsonc), so checking them is pointless.
@@ -8,16 +8,25 @@ inheritedBy:
 tasks:
   compile:
     command: tsc --noEmit
+    deps:
+    # Workspace dependencies resolve their types through their built lib/.
+    - ^:build
     options:
       cache: false
   build:
-    command: bun build --outdir lib --format esm --target node --packages=external --production src/index.ts
+    # Build mode (tsc --build): unlike `tsc --project`, it verifies that
+    # outputs actually exist before trusting its incremental .tsbuildinfo,
+    # so deleted or stale lib/ outputs are always re-emitted.
+    command: tsc --build tsconfig.build.json
     deps:
     # build dependent projects
     - ^:build
     inputs:
     - src/**/*
     - package.json
+    - tsconfig*.json
+    # Shared base config: changing it must invalidate the build cache.
+    - /tsconfig.options.json
     outputs:
     - lib
   check:
@@ -25,22 +34,23 @@ tasks:
     options:
       runFromWorkspaceRoot: true
   test:
-    command: bun test
+    command: vitest run
     deps:
     - ^:build
   coverage:
     extends: test
-    args: --coverage --coverage-reporter=lcov
+    args: --coverage
   pack:
-    command: bun pm pack
+    command: pnpm pack
     deps:
     - target: build
   publish:
-    command: bun publish
+    command: pnpm publish
     deps:
     - target: build
     options:
       # Publishing is a side effect: never skip it because of the cache.
       # The registry URL and the auth token are provided by the caller
-      # (args `-- --registry <url>`, env `NPM_CONFIG_TOKEN`).
+      # (args `-- --registry <url> [--provenance]`, env `NPM_CONFIG_USERCONFIG`
+      # pointing at an .npmrc file holding the auth token).
       cache: false

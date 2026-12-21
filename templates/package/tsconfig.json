@@ -1,5 +1,5 @@
 {
-  "extends": "@config/typescript",
+  "extends": "../../tsconfig.options.json",
   "include": [
     "src/**/*.ts",
     "tests/**/*.ts"

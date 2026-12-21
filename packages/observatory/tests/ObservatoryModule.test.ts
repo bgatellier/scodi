@@ -1,13 +1,5 @@
-import {
-	afterAll,
-	beforeAll,
-	describe,
-	expect,
-	it,
-	mock,
-	spyOn,
-} from "bun:test";
 import { type ObservatoryConfig, ObservatoryReport } from "@scodi/common";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "../src/api/Client.js";
 import { ObservatoryModule } from "../src/ObservatoryModule.js";
 import { generateMockResult } from "./data/Result.js";
@@ -17,13 +9,13 @@ const MOCK_RESULT = generateMockResult(MOCK_CONF);
 
 describe("Starts an analysis", () => {
 	beforeAll(() => {
-		spyOn(Client.prototype, "requestResult").mockImplementation(() =>
+		vi.spyOn(Client.prototype, "requestResult").mockImplementation(() =>
 			Promise.resolve(MOCK_RESULT),
 		);
 	});
 
 	afterAll(() => {
-		mock.restore();
+		vi.restoreAllMocks();
 	});
 
 	const module = new ObservatoryModule(

@@ -17,6 +17,7 @@
   ],
   "type": "module",
   "main": "lib/index.js",
+  "types": "lib/index.d.ts",
   "directories": {
     "lib": "lib"
   },
@@ -33,16 +34,16 @@
     "fastify": "catalog:"
   },
   "devDependencies": {
-    "@config/typescript": "workspace:*",
-    "@types/bun": "catalog:",
+    "@config/vitest": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@scodi/cli": "workspace:^0.1.0"
   },
   "engines": {
-    "bun": ">=1.0.0",
     "node": ">=22.12.0"
   },
   "scodi": {

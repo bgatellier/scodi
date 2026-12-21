@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Publish JavaScript as well as declarations (the shared options default
+    // to declarations only, which project references rely on).
+    "emitDeclarationOnly": false,
+    "outDir": "lib",
+    "rootDir": "src"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

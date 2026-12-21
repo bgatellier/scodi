@@ -1,15 +1,7 @@
-import {
-	afterAll,
-	beforeAll,
-	describe,
-	expect,
-	it,
-	mock,
-	spyOn,
-} from "bun:test";
 import { env } from "node:process";
 import type { ObservatoryConfig } from "@scodi/common";
 import { Request } from "@scodi/common";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "../../src/api/Client.js";
 import { generateMockResult } from "../data/Result.js";
 
@@ -21,13 +13,13 @@ const MOCK_RESULT = generateMockResult(MOCK_CONF);
 describe("Client", () => {
 	beforeAll(() => {
 		env.SCODI_OBSERVATORY_API_URL = API_URL;
-		spyOn(Request, "post").mockImplementation(<T>() =>
+		vi.spyOn(Request, "post").mockImplementation(<T>() =>
 			Promise.resolve(MOCK_RESULT as unknown as T),
 		);
 	});
 
 	afterAll(() => {
-		mock.restore();
+		vi.restoreAllMocks();
 	});
 
 	env.SCODI_OBSERVATORY_API_URL = API_URL;

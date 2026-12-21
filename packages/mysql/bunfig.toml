@@ -1,6 +1,0 @@
-[test]
-# Run the ORM mock and the test database URL setup before any test file is
-# loaded, so tests no longer depend on importing ./helpers/setup.js first.
-# Tests are run from this directory by moon (bun reads the bunfig.toml of
-# the current working directory only).
-preload = ["./tests/helpers/setup.ts"]

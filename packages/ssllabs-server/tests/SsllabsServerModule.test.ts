@@ -1,4 +1,9 @@
-import type { Mock } from "bun:test";
+import type { ModuleMetadata, SsllabsServerConfig } from "@scodi/common";
+import {
+	Helper,
+	SsllabsServerReport,
+	SsllabsServerStatus,
+} from "@scodi/common";
 import {
 	afterAll,
 	beforeAll,
@@ -6,15 +11,9 @@ import {
 	describe,
 	expect,
 	it,
-	mock,
-	spyOn,
-} from "bun:test";
-import type { ModuleMetadata, SsllabsServerConfig } from "@scodi/common";
-import {
-	Helper,
-	SsllabsServerReport,
-	SsllabsServerStatus,
-} from "@scodi/common";
+	type Mock,
+	vi,
+} from "vitest";
 import { SsllabsServerError } from "../src/error/SsllabsServerError.js";
 import { SsllabsServerModule } from "../src/SsllabsServerModule.js";
 import { generateMockResult } from "./data/Result.js";
@@ -40,8 +39,8 @@ describe("SsllabsServerModule", () => {
 	let waitSpy: Mock<typeof Helper.wait>;
 
 	beforeAll(() => {
-		fetchSpy = spyOn(globalThis, "fetch");
-		waitSpy = spyOn(Helper, "wait").mockResolvedValue(undefined);
+		fetchSpy = vi.spyOn(globalThis, "fetch");
+		waitSpy = vi.spyOn(Helper, "wait").mockResolvedValue(undefined);
 	});
 
 	beforeEach(() => {
@@ -52,7 +51,7 @@ describe("SsllabsServerModule", () => {
 	});
 
 	afterAll(() => {
-		mock.restore();
+		vi.restoreAllMocks();
 	});
 
 	const createModule = (): SsllabsServerModule =>

@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  test:
+    name: 🐛 Test (Node ${{ matrix.node_version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      matrix:
+        # Oldest supported major first (engines: node >=22.12.0).
+        node_version: [22, 24, 25]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # moon gives .moon/toolchains.yml precedence over .prototools for the
+      # Node.js version used by tasks, so both files must be updated for the
+      # matrix to actually switch versions.
+      - name: Set Node.js version
+        run: |
+          sed -Ei 's/(node = ).*/\1"^${{ matrix.node_version }}"/' .prototools
+          sed -Ei "/^node:/,/^pnpm:/ s/(version: ).*/\1'^${{ matrix.node_version }}'/" .moon/toolchains.yml
+
+      - name: Setup Moon toolchain
+        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          auto-install: true
+
+      - name: Verify Node.js version
+        run: moon bin node
+
+      - name: Run tests
+        run: moon ci :test

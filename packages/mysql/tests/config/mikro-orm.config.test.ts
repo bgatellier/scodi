@@ -1,7 +1,7 @@
-import { describe, expect, it } from "bun:test";
 import { Migrator } from "@mikro-orm/migrations";
 import { MySqlDriver } from "@mikro-orm/mysql";
 import { ReportEntitySchema, ServiceEntitySchema } from "@scodi/common";
+import { describe, expect, it } from "vitest";
 import config from "../../src/config/mikro-orm.config.js";
 import { Migration20230702150637 } from "../../src/migrations/Migration20230702150637.js";
 import { DATABASE_URL } from "../helpers/setup.js";
