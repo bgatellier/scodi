@@ -54,6 +54,7 @@ export type { ObservatoryScanGrade } from "./report/observatory/enum/Observatory
 export { ObservatoryReport } from "./report/observatory/ObservatoryReport.js";
 export type { GenericReport } from "./report/Report.js";
 export type { Result } from "./report/Result.js";
+export { SsllabsServerGrade } from "./report/ssllabs-server/enum/SsllabsServerGrade.js";
 export { SsllabsServerStatus } from "./report/ssllabs-server/enum/SsllabsServerStatus.js";
 export { SsllabsServerReport } from "./report/ssllabs-server/SsllabsServerReport.js";
 export { getPuppeteerBrowserExecutablePath } from "./utils/puppeteer.js";
