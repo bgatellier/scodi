@@ -72,7 +72,10 @@ jobs:
           auto-install: true
 
       - name: Generate coverage report
-        run: moon ci ${{ matrix.projects.id }}:coverage
+        # Use `moon run` (not `moon ci`): the matrix already scopes the projects to analyze,
+        # and `moon ci` silently skips (exit 0) any target not affected by the event's changed
+        # files, which would scan the project without an lcov report.
+        run: moon run ${{ matrix.projects.id }}:coverage
 
       - uses: sonarsource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
         env:

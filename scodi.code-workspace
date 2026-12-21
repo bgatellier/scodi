@@ -1,0 +1,70 @@
+{
+	"folders": [
+		{
+			"name": "api",
+			"path": "packages/api"
+		},
+		{
+			"name": "cli",
+			"path": "packages/cli"
+		},
+		{
+			"name": "common",
+			"path": "packages/common"
+		},
+		{
+			"name": "greenit",
+			"path": "packages/greenit"
+		},
+		{
+			"name": "lighthouse",
+			"path": "packages/lighthouse"
+		},
+		{
+			"name": "mysql",
+			"path": "packages/mysql"
+		},
+		{
+			"name": "observatory",
+			"path": "packages/observatory"
+		},
+		{
+			"name": "ssllabs-server",
+			"path": "packages/ssllabs-server"
+		}
+	],
+	"settings": {
+		"biome.lsp.bin": "./node_modules/@biomejs/biome/bin/biome",
+		"yaml.schemas": {
+			"./.moon/cache/schemas/extensions.json": [
+				".moon/extensions.yml"
+			],
+			"./.moon/cache/schemas/project.json": [
+				"**/moon.yml"
+			],
+			"./.moon/cache/schemas/tasks.json": [
+				".moon/tasks.yml",
+				".moon/tasks/**/*.yml"
+			],
+			"./.moon/cache/schemas/template.json": [
+				"**/template.yml"
+			],
+			"./.moon/cache/schemas/toolchain.json": [
+				"**/toolchain.yml"
+			],
+			"./.moon/cache/schemas/toolchains.json": [
+				".moon/toolchains.yml"
+			],
+			"./.moon/cache/schemas/workspace.json": [
+				".moon/workspace.yml"
+			]
+		}
+	},
+	"extensions": {
+		"recommendations": [
+			"moonrepo.moon-console",
+			"biomejs.biome",
+			"SonarSource.sonarlint-vscode"
+		]
+	}
+}
