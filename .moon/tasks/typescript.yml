@@ -27,7 +27,7 @@ tasks:
   test:
     command: bun test --pass-with-no-tests
     deps:
-    - target: build
+    - ^:build
   coverage:
     extends: test
     args: --coverage --coverage-reporter=lcov
