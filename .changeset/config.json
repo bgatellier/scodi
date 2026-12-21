@@ -1,8 +1,8 @@
 {
-  "$schema": "https://unpkg.com/@changesets/config@4.0.1/schema.json",
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
   "baseBranch": "main",
   "access": "public",
-  "format": false,
+  "format": "biome",
   "changelog": "@changesets/cli/changelog",
   "commit": true,
   "ignore": ["@config/typescript", "@scodi/test", "@types/greenit-analysis-cli"],
