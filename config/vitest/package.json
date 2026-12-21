@@ -1,0 +1,11 @@
+{
+    "name": "@config/vitest",
+    "version": "0.0.0",
+    "type": "module",
+    "exports": {
+        ".": "./vitest.config.js"
+    },
+    "devDependencies": {
+        "vitest": "catalog:"
+    }
+}

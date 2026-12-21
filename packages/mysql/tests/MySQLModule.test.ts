@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "bun:test";
 import type { ModuleMetadata } from "@scodi/common";
+import { beforeEach, describe, expect, it } from "vitest";
 import { MySQLModule } from "../src/MySQLModule.js";
 import {
 	closeMock,

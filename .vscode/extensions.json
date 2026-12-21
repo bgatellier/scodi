@@ -2,6 +2,7 @@
 	"recommendations": [
         "moonrepo.moon-console",
 		"biomejs.biome",
-		"SonarSource.sonarlint-vscode"
+		"SonarSource.sonarlint-vscode",
+		"vitest.explorer"
 	]
 }

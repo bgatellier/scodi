@@ -11,7 +11,7 @@ export class ServiceEntity {
 
 /**
  * The schema declares the column types explicitly: no metadata provider is
- * needed, so the published (bundled) package does not require the TypeScript
+ * needed, so the published package does not require the TypeScript
  * sources of the entities.
  */
 export const ServiceEntitySchema = new EntitySchema<ServiceEntity>({

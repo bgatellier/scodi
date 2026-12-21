@@ -1,0 +1,27 @@
+{
+  "extends": "tsconfig-moon/tsconfig.projects.json",
+
+  "compilerOptions": {
+    // ESM interoperability (moon project references guide).
+    // module/moduleResolution stay "nodenext": these packages run on
+    // Node.js, so types must resolve exactly like Node does at runtime.
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "strict": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    // Disable error reporting for unreachable code.
+    "allowUnreachableCode": false,
+    // Disable error reporting for unused labels.
+    "allowUnusedLabels": false,
+    // Raise an error when a function parameter isn't read.
+    "noUnusedParameters": true,
+    "resolveJsonModule": true,
+    // "node" must stay listed: "types" replaces auto-inclusion entirely.
+    "types": ["node"],
+    // Declaration sourcemaps point at sources that are not published.
+    "declarationMap": false
+  }
+}

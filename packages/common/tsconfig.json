@@ -1,8 +1,17 @@
 {
-  "extends": "@config/typescript",
+  "extends": "../../tsconfig.options.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": true,
+    "outDir": "./lib"
+  },
   "include": [
     "src/**/*.ts",
     "src/**/*.json",
     "tests/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../@types/greenit-analysis-cli"
+    }
   ]
 }

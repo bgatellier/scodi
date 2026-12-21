@@ -28,9 +28,9 @@ export async function requestResult(
 	config: GreenITConfig,
 	verbose: boolean,
 ): Promise<GreenITReport["result"]> {
-	// Resolve the greenit-analysis-cli directory with createRequire: the build
-	// bundles every source file into lib/index.js, so a path relative to the
-	// current module would not point to the dependency anymore.
+	// Resolve the greenit-analysis-cli directory with createRequire: a path
+	// relative to the current module would not point to the dependency once
+	// the package is published and installed from a registry.
 	const executablePath = getPuppeteerBrowserExecutablePath(
 		dirname(
 			createRequire(import.meta.url).resolve(

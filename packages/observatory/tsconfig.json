@@ -1,7 +1,19 @@
 {
-  "extends": "@config/typescript",
+  "extends": "../../tsconfig.options.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": true,
+    "outDir": "./lib"
+  },
   "include": [
     "src/**/*.ts",
     "tests/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../cli"
+    },
+    {
+      "path": "../common"
+    }
   ]
 }

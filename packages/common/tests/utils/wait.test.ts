@@ -1,9 +1,9 @@
-import { describe, expect, it, mock, spyOn } from "bun:test";
+import { describe, expect, it, vi } from "vitest";
 import { wait } from "../../src/utils/wait.js";
 
 describe("delayed execution", () => {
 	it("should run a real timeout", async () => {
-		const setTimeoutSpy = spyOn(globalThis, "setTimeout");
+		const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
 
 		// wait returns a promise, so we need to await it
 		// but we also want to check setTimeout was called
@@ -17,7 +17,7 @@ describe("delayed execution", () => {
 		expect(setTimeoutSpy).toHaveBeenLastCalledWith(expect.any(Function), 30);
 
 		// Clean up
-		mock.restore();
+		vi.restoreAllMocks();
 
 		// Await the promise to complete the test
 		await waitPromise;

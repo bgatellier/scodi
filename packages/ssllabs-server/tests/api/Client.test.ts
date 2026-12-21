@@ -1,4 +1,5 @@
-import type { Mock } from "bun:test";
+import type { SsllabsServerConfig } from "@scodi/common";
+import { SsllabsServerStatus } from "@scodi/common";
 import {
 	afterAll,
 	beforeAll,
@@ -6,11 +7,9 @@ import {
 	describe,
 	expect,
 	it,
-	mock,
-	spyOn,
-} from "bun:test";
-import type { SsllabsServerConfig } from "@scodi/common";
-import { SsllabsServerStatus } from "@scodi/common";
+	type Mock,
+	vi,
+} from "vitest";
 import { Client } from "../../src/api/Client.js";
 import { isSsllabsServerApiError } from "../../src/api/Error.js";
 import { SsllabsServerError } from "../../src/error/SsllabsServerError.js";
@@ -40,7 +39,7 @@ describe("Client", () => {
 	};
 
 	beforeAll(() => {
-		fetchSpy = spyOn(globalThis, "fetch");
+		fetchSpy = vi.spyOn(globalThis, "fetch");
 	});
 
 	beforeEach(() => {
@@ -50,7 +49,7 @@ describe("Client", () => {
 	});
 
 	afterAll(() => {
-		mock.restore();
+		vi.restoreAllMocks();
 	});
 
 	const queueApiResponses = (...bodies: unknown[]): void => {

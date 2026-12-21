@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { SsllabsServerGrade } from "../../../src/report/ssllabs-server/enum/SsllabsServerGrade.js";
 import { SsllabsServerStatus } from "../../../src/report/ssllabs-server/enum/SsllabsServerStatus.js";
 import type { SsllabsServerEndpoint } from "../../../src/report/ssllabs-server/model/SsllabsServerEndpoint.js";

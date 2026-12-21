@@ -2,7 +2,7 @@
 
 ## Install the requirements
 
-Scodi uses [Proto](https://moonrepo.dev/proto) as its toolchain manager. Proto will install all required tools (Bun, Moon, etc.) automatically.
+Scodi uses [Proto](https://moonrepo.dev/proto) as its toolchain manager. Proto will install all required tools (Node.js, pnpm, Moon, etc.) automatically.
 
 To install Proto:
 
@@ -16,7 +16,7 @@ Or on Windows (PowerShell):
 iwr https://moonrepo.dev/install.ps1 -useb | iex
 ```
 
-_Scodi_ is a monorepo managed with [Moon](https://moonrepo.dev/), and uses [Bun](https://bun.sh/) as its runtime and package manager.
+_Scodi_ is a monorepo managed with [Moon](https://moonrepo.dev/), and uses [Node.js](https://nodejs.org/) as its runtime and [pnpm](https://pnpm.io/) as its package manager.
 
 ## Clone the repository
 
@@ -31,10 +31,10 @@ From the root directory, Proto will automatically install the correct versions o
 Run the following command to install dependencies:
 
 ```shell
-bun install
+pnpm install
 ```
 
-This will install all workspace dependencies using Bun.
+This will install all workspace dependencies using pnpm.
 
 ## Build the packages
 

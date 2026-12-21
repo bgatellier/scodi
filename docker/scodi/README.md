@@ -1,6 +1,6 @@
 # Scodi Docker
 
-Docker image distributing the Scodi CLI and its modules, built with [bun](https://bun.com/guides/ecosystem/docker).
+Docker image distributing the Scodi CLI and its modules, built with [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/docker).
 
 The Scodi CLI discovers its modules from the dependencies of the `package.json`
 located in its working directory. The image build therefore generates a host
@@ -91,11 +91,15 @@ Notes:
   invisible to the build cache, the build must install what the registry
   currently serves.
 - The verdaccio registry is ephemeral: its storage is dropped by
-  `registry:down`. Republishing the same version requires wiping it first.
+  `registry:down`. `publish.sh` skips the versions the registry already
+  serves, so reruns work without wiping it; wipe the registry to force a
+  republish.
 - The verdaccio credentials (e2e/e2e) are local to the machine: never reuse
   them elsewhere.
 - `host.docker.internal` lets the containers reach the services published on
   the host (verdaccio on 4873, MySQL on 3306).
-- Publishing reuses the packages' `publish` moon task (`.moon/tasks/typescript.yml`)
-  with the registry URL overridden (`registry:populate`). The same task
-  publishes to npmjs with `NPM_CONFIG_TOKEN` set, e.g. `moon run cli:publish`.
+- Publishing to verdaccio is done by `docker/registry/publish.sh` (`pnpm
+  publish` per package, registry URL overridden). Publishing to npmjs reuses
+  the packages' `publish` moon task (`.moon/tasks/typescript.yml`) with
+  `--provenance`, e.g. `moon run cli:publish -- --provenance` (see the Release
+  workflow).

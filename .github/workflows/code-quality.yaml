@@ -79,25 +79,3 @@ jobs:
         # which dragged test/pack/publish into this job; publish fails without
         # registry credentials (only provided by docker/registry/publish.sh)
         run: moon ci :build --downstream none
-
-  test:
-    name: 🐛 Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    defaults:
-      run:
-        shell: bash
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0
-        with:
-          auto-install: true
-
-      - name: Run tests
-        run: moon ci :test

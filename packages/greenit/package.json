@@ -24,6 +24,7 @@
   ],
   "type": "module",
   "main": "lib/index.js",
+  "types": "lib/index.d.ts",
   "directories": {
     "lib": "lib"
   },
@@ -38,18 +39,18 @@
     "puppeteer-core": "catalog:puppeteerGreenIT"
   },
   "devDependencies": {
-    "@config/typescript": "workspace:*",
-    "@types/bun": "catalog:",
+    "@config/vitest": "workspace:*",
     "@types/greenit-analysis-cli": "workspace:^",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "memfs": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@scodi/cli": "workspace:^0.1.0"
   },
   "engines": {
-    "bun": ">=1.0.0",
     "node": ">=22.12.0"
   },
   "scodi": {

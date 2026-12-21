@@ -1,7 +1,19 @@
 {
-  "extends": "@config/typescript",
+  "extends": "../../tsconfig.options.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": true,
+    "outDir": "./lib"
+  },
   "include": [
     "src/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    // Imported by src/command/cli/CliCommand.ts (resolveJsonModule): composite
+    // projects must list every file under their rootDir, package.json included.
+    "package.json"
+  ],
+  "references": [
+    {
+      "path": "../common"
+    }
   ]
 }

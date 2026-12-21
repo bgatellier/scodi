@@ -1,4 +1,3 @@
-import { mock } from "bun:test";
 import type {
 	EntitySchema,
 	FilterQuery,
@@ -9,25 +8,28 @@ import type {
 } from "@mikro-orm/core";
 import type { MySqlDriver, SqlEntityManager } from "@mikro-orm/mysql";
 import type { ReportEntity, Result, ServiceEntity } from "@scodi/common";
+import { vi } from "vitest";
 
 /**
  * Fake of the MikroORM instance returned by MikroORM.init(), asserted to the
  * MikroORM types so unit tests never open a database connection.
  */
-export const findOneMock = mock(
+export const findOneMock = vi.fn(
 	(
 		_schema: EntitySchema<ServiceEntity>,
 		_where: FilterQuery<ServiceEntity>,
 	): Promise<ServiceEntity | null> => Promise.resolve(null),
 );
-export const persistMock = mock((_entity: ReportEntity<Result>): void => {});
-export const flushMock = mock((): Promise<void> => Promise.resolve());
-export const closeMock = mock((): Promise<void> => Promise.resolve());
-export const getPendingMock = mock(
+export const persistMock = vi.fn((_entity: ReportEntity<Result>): void => {});
+export const flushMock = vi.fn((): Promise<void> => Promise.resolve());
+export const closeMock = vi.fn((): Promise<void> => Promise.resolve());
+export const getPendingMock = vi.fn(
 	(): Promise<MigrationInfo[]> => Promise.resolve([]),
 );
-export const upMock = mock((): Promise<MigrationInfo[]> => Promise.resolve([]));
-export const forkMock = mock((): SqlEntityManager => fakeEm);
+export const upMock = vi.fn(
+	(): Promise<MigrationInfo[]> => Promise.resolve([]),
+);
+export const forkMock = vi.fn((): SqlEntityManager => fakeEm);
 
 export const fakeEm = {
 	fork: forkMock,
@@ -47,7 +49,7 @@ export const fakeOrm = {
 	close: closeMock,
 } as unknown as MikroORM<MySqlDriver>;
 
-export const initMock = mock(
+export const initMock = vi.fn(
 	(_options: Options<MySqlDriver>): Promise<MikroORM<MySqlDriver>> =>
 		Promise.resolve(fakeOrm),
 );

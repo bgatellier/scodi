@@ -16,9 +16,9 @@ export async function requestResult(
 	conf: LighthouseConfig,
 	verbose: boolean,
 ): Promise<LighthouseReport["result"]> {
-	// Resolve the lighthouse directory with createRequire: the build bundles
-	// every source file into lib/index.js, so a path relative to the current
-	// module would not point to the dependency anymore.
+	// Resolve the lighthouse directory with createRequire: a path relative to
+	// the current module would not point to the dependency once the package
+	// is published and installed from a registry.
 	const executablePath = getPuppeteerBrowserExecutablePath(
 		dirname(createRequire(import.meta.url).resolve("lighthouse/package.json")),
 		LighthouseError,
