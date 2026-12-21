@@ -43,15 +43,21 @@ export class Client {
 	}
 
 	#generateApiUrl(path: string): string {
-		const query = stringify({
-			host: this.#conf.host,
-			publish: this.#conf.publish,
-			startNew: this.#conf.startNew,
-			fromCache: this.#conf.fromCache,
-			maxAge: this.#conf.maxAge,
-			all: this.#conf.all,
-			ignoreMismatch: this.#conf.ignoreMismatch,
-		});
+		// undefined options are omitted: the API treats an absent parameter
+		// as "not set", while an empty one ("publish=") may not
+		const query = stringify(
+			Object.fromEntries(
+				Object.entries({
+					host: this.#conf.host,
+					publish: this.#conf.publish,
+					startNew: this.#conf.startNew,
+					fromCache: this.#conf.fromCache,
+					maxAge: this.#conf.maxAge,
+					all: this.#conf.all,
+					ignoreMismatch: this.#conf.ignoreMismatch,
+				}).filter(([, value]) => value !== undefined),
+			),
+		);
 
 		return `${API_URL}${path}?${query}`;
 	}

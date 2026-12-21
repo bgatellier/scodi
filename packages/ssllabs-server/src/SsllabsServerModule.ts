@@ -49,13 +49,6 @@ export class SsllabsServerModule
 		triesQty: number,
 	): Promise<SsllabsServerReport> {
 		switch (result.status) {
-			case SsllabsServerStatus.ERROR: {
-				const e = new SsllabsServerError(
-					`${result.status}: ${result.statusMessage}`,
-				);
-				throw e;
-			}
-
 			case SsllabsServerStatus.DNS:
 			case SsllabsServerStatus.IN_PROGRESS:
 				await Helper.wait(TIME_BETWEEN_TRIES);
@@ -75,7 +68,9 @@ export class SsllabsServerModule
 				});
 
 			default: {
-				const e = new SsllabsServerError(result.statusMessage);
+				const e = new SsllabsServerError(
+					`${result.status}: ${result.statusMessage}`,
+				);
 				throw e;
 			}
 		}
