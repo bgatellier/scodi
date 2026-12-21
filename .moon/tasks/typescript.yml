@@ -25,7 +25,7 @@ tasks:
     options:
       runFromWorkspaceRoot: true
   test:
-    command: bun test --pass-with-no-tests
+    command: bun test
     deps:
     - ^:build
   coverage:
