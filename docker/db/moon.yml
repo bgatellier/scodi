@@ -6,11 +6,6 @@ tags:
 - scodi
 layer: automation
 
-# The global tasks target TypeScript packages: inherit none of them.
-workspace:
-  inheritedTasks:
-    include: []
-
 tasks:
   up:
     command: docker compose --file compose.yaml up --detach --wait

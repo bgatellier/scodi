@@ -6,11 +6,6 @@ tags:
 - scodi
 layer: automation
 
-# The global tasks target TypeScript packages: inherit none of them.
-workspace:
-  inheritedTasks:
-    include: []
-
 tasks:
   # Generate the htpasswd file locally, then start the registry.
   up:

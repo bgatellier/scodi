@@ -1,3 +1,10 @@
+# Tasks for TypeScript packages only (tsc, bun build, biome, bun test...).
+# Scoped with inheritedBy so that docker projects (language: unknown)
+# do not inherit them: biome only lints TypeScript files (see the
+# files.includes patterns in biome.jsonc), so checking them is pointless.
+inheritedBy:
+  language: typescript
+
 tasks:
   compile:
     command: tsc --noEmit
@@ -37,4 +44,3 @@ tasks:
       # The registry URL and the auth token are provided by the caller
       # (args `-- --registry <url>`, env `NPM_CONFIG_TOKEN`).
       cache: false
-
