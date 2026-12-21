@@ -1,0 +1,41 @@
+$schema: ../../.moon/cache/schemas/project.json
+
+project:
+  description: Provides an ephemeral verdaccio registry for the docker e2e tests
+  title: Scodi Registry (docker e2e)
+stack: infrastructure
+tags:
+- scodi
+layer: automation
+
+# The global tasks target TypeScript packages: inherit none of them.
+workspace:
+  inheritedTasks:
+    include: []
+
+tasks:
+  # Generate the htpasswd file locally, then start the registry.
+  up:
+    command: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        printf 'e2e:' > htpasswd && openssl passwd -apr1 e2e >> htpasswd
+        docker compose --file compose.yaml up --detach --wait
+    options:
+      cache: false
+
+  down:
+    command: docker compose --file compose.yaml down --volumes
+    options:
+      cache: false
+
+  # Populate the local verdaccio registry with the @scodi packages, reusing
+  # the packages' publish task (see publish.sh).
+  populate:
+    command: bash publish.sh
+    deps:
+    - up
+    options:
+      cache: false

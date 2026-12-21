@@ -29,7 +29,7 @@
     "ajv-formats": "^3.0.1",
     "commander": "^15.1.0",
     "fastify": "^5.8.2",
-    "greenit-analysis-cli": "github:cnumr/GreenIT-Analysis-cli#v0.2.0",
+    "greenit-analysis-cli": "git+https://github.com/cnumr/GreenIT-Analysis-cli.git#v0.2.0",
     "lighthouse": "^13.0.3",
     "memfs": "^4.56.11",
     "ora": "^10.0.0",

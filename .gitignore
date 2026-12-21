@@ -29,3 +29,6 @@ test/temp
 
 # Build cache manifests
 *.tsbuildinfo
+
+# Verdaccio htpasswd, generated locally by registry:up (never committed)
+docker/registry/htpasswd
