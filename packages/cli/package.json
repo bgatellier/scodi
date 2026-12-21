@@ -27,9 +27,6 @@
     "bin/*",
     "lib/**/*"
   ],
-  "scripts": {
-    "prepublishOnly": "moon run common:build"
-  },
   "dependencies": {
     "@scodi/common": "workspace:^",
     "ajv": "catalog:",

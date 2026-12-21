@@ -1,5 +1,5 @@
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import {
 	getPuppeteerBrowserExecutablePath,
 	type LighthouseConfig,
@@ -9,8 +9,6 @@ import lighthouse from "lighthouse";
 import puppeteer from "puppeteer-core";
 import { LighthouseError } from "../error/LighthouseError.js";
 
-const __dirname = fileURLToPath(new URL(".", import.meta.url));
-
 /**
  * @see {@link https://github.com/GoogleChrome/lighthouse/blob/main/docs/puppeteer.md#option-1-launch-chrome-with-puppeteer-and-handoff-to-lighthouse}
  */
@@ -18,8 +16,11 @@ export async function requestResult(
 	conf: LighthouseConfig,
 	verbose: boolean,
 ): Promise<LighthouseReport["result"]> {
+	// Resolve the lighthouse directory with createRequire: the build bundles
+	// every source file into lib/index.js, so a path relative to the current
+	// module would not point to the dependency anymore.
 	const executablePath = getPuppeteerBrowserExecutablePath(
-		join(__dirname, "../../node_modules/lighthouse"),
+		dirname(createRequire(import.meta.url).resolve("lighthouse/package.json")),
 		LighthouseError,
 		verbose,
 	);

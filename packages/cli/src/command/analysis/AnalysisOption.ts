@@ -34,7 +34,8 @@ function parseConfig(config: string): JsonValue {
  */
 export function createConfigOption(): Option {
 	return new Option(
-		`-${ANALYSIS_OPTIONS.config[0]}, --${ANALYSIS_OPTIONS.config} <${ANALYSIS_OPTIONS.config}>", "Path to the JSON configuration file`,
+		`-${ANALYSIS_OPTIONS.config[0]}, --${ANALYSIS_OPTIONS.config} <${ANALYSIS_OPTIONS.config}>`,
+		"Path to the JSON configuration file",
 	).argParser<JsonValue>((config) => {
 		try {
 			const configStringified = readFile(config);

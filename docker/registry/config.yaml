@@ -1,0 +1,30 @@
+# Verdaccio configuration.
+# The registry is ephemeral: its storage lives in an anonymous docker volume
+# that is dropped by `moon run registry:down`.
+# https://www.verdaccio.org/docs/configuration/
+
+storage: /verdaccio/storage
+
+auth:
+  htpasswd:
+    # credentials, in the htpasswd file generated locally by
+    # `moon run registry:up` and mounted by the compose file.
+    file: /verdaccio/conf/htpasswd
+    # Disable user registration: only the provisioned user can publish.
+    max_users: -1
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org
+
+packages:
+  "@scodi/*":
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+  # Every other dependency is proxied from npmjs.
+  "**":
+    access: $all
+    proxy: npmjs
+
+listen: 0.0.0.0:4873

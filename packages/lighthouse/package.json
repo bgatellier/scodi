@@ -26,9 +26,6 @@
     ".env.default",
     ".env.schema.json"
   ],
-  "scripts": {
-    "prepublishOnly": "moon run common:build"
-  },
   "dependencies": {
     "@scodi/common": "workspace:^",
     "lighthouse": "catalog:",

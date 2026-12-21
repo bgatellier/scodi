@@ -11,8 +11,11 @@ const Request = {
 	post: post,
 };
 
-export { ReportEntity } from "./entities/ReportEntity.js";
-export { ServiceEntity } from "./entities/ServiceEntity.js";
+export { ReportEntity, ReportEntitySchema } from "./entities/ReportEntity.js";
+export {
+	ServiceEntity,
+	ServiceEntitySchema,
+} from "./entities/ServiceEntity.js";
 export { InputError } from "./error/InputError.js";
 export type {
 	ParsedAnalysisInput,

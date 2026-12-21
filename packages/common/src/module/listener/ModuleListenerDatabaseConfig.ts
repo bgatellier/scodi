@@ -4,9 +4,8 @@ import type {
 	IDatabaseDriver,
 	Options,
 } from "@mikro-orm/core";
-import { TsMorphMetadataProvider } from "@mikro-orm/reflection";
-import { ReportEntity } from "../../entities/ReportEntity.js";
-import { ServiceEntity } from "../../entities/ServiceEntity.js";
+import { ReportEntitySchema } from "../../entities/ReportEntity.js";
+import { ServiceEntitySchema } from "../../entities/ServiceEntity.js";
 
 const DB_NAME = "scodi";
 
@@ -15,8 +14,10 @@ export function createDatabaseConfig<
 	EM extends D[typeof EntityManagerType] & EntityManager<D>,
 >(options: Partial<Options<D, EM>>): Partial<Options<D, EM>> {
 	options.dbName = DB_NAME;
-	options.entities = [ReportEntity, ServiceEntity];
-	options.metadataProvider = TsMorphMetadataProvider;
+	// EntitySchema declares the column types explicitly: no metadata provider
+	// is needed, so the published (bundled) package works without the
+	// TypeScript sources of the entities.
+	options.entities = [ReportEntitySchema, ServiceEntitySchema];
 
 	if (options.migrations) {
 		options.migrations.snapshot = false;

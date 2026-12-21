@@ -1,0 +1,22 @@
+name: scodi-registry
+
+# Ephemeral verdaccio registry used to e2e test the docker image build:
+# the @scodi packages are published on it, then the image installs them from it.
+# Start it with `moon run registry:up`.
+
+services:
+  verdaccio:
+    image: verdaccio/verdaccio:7
+    container_name: scodi-verdaccio
+    ports:
+      - 4873:4873
+    volumes:
+      - ./config.yaml:/verdaccio/conf/config.yaml:ro
+      # Generated locally by `moon run registry:up`.
+      - ./htpasswd:/verdaccio/conf/htpasswd:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4873/-/ping').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s

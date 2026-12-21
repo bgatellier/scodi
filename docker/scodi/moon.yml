@@ -1,0 +1,32 @@
+project:
+  description: Builds a Docker image that distributes the Scodi CLI and its modules
+  title: Scodi Docker
+stack: infrastructure
+tags:
+- scodi
+layer: automation
+
+tasks:
+  # Build the image from the workspace packages: they are published on the
+  # local verdaccio registry (registry:populate), then installed from it.
+  # This is the build run by CI (moon ci :build): it checks that the current
+  # sources still produce a working image.
+  # --no-cache: the registry content is mutable and invisible to the build cache,
+  # the build must install what the registry currently serves.
+  build:
+    command: docker build --no-cache --add-host host.docker.internal:host-gateway --file Dockerfile --tag scodi --build-arg REGISTRY=http://host.docker.internal:4873 .
+    deps:
+    - registry:populate
+    options:
+      # The image lives in the docker daemon, not in the workspace:
+      # caching this task would skip rebuilds.
+      cache: false
+
+  # Build the image from a registry instead of the workspace packages
+  # (production image, npmjs by default).
+  # Build arguments are passed to `docker build` after `--`, e.g.
+  # moon run scodi:build-production -- --build-arg VERSION=0.1.0
+  build-production:
+    command: docker build --file Dockerfile --tag scodi .
+    options:
+      cache: false

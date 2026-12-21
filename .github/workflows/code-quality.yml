@@ -75,7 +75,10 @@ jobs:
           auto-install: true
 
       - name: Build
-        run: moon ci :build
+        # --downstream none: moon ci also runs the target's dependents by default,
+        # which dragged test/pack/publish into this job; publish fails without
+        # registry credentials (only provided by docker/registry/publish.sh)
+        run: moon ci :build --downstream none
 
   test:
     name: 🐛 Test

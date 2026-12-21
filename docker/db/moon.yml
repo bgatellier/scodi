@@ -1,0 +1,18 @@
+project:
+  description: Provides a MySQL database for the docker e2e tests
+  title: Scodi MySQL (docker e2e)
+stack: infrastructure
+tags:
+- scodi
+layer: automation
+
+tasks:
+  up:
+    command: docker compose --file compose.yaml up --detach --wait
+    options:
+      cache: false
+
+  down:
+    command: docker compose --file compose.yaml down --volumes
+    options:
+      cache: false

@@ -1,6 +1,7 @@
 projects:
 - packages/@types/*/moon.yml
 - packages/*/moon.yml
+- docker/*/moon.yml
 vcs:
   hooks:
     pre-commit:
