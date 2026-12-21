@@ -5,12 +5,24 @@
   "format": false,
   "changelog": "@changesets/cli/changelog",
   "commit": true,
-  "ignore": [],
-  "fixed": [],
+  "ignore": ["@config/typescript", "@scodi/test", "@types/greenit-analysis-cli"],
+  "fixed": [
+    [
+      "@scodi/api",
+      "@scodi/cli",
+      "@scodi/common",
+      "@scodi/docker",
+      "@scodi/greenit",
+      "@scodi/lighthouse",
+      "@scodi/mysql",
+      "@scodi/observatory",
+      "@scodi/ssllabs-server"
+    ]
+  ],
   "linked": [],
   "updateInternalDependencies": "patch",
-  "privatePackages": false,
-  "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
-    "onlyUpdatePeerDependentsWhenOutOfRange": true
+  "privatePackages": {
+    "version": true,
+    "tag": true
   }
 }

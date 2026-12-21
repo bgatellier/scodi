@@ -1,12 +1,13 @@
 ---
-"@scodi/api": major
-"@scodi/cli": major
-"@scodi/common": major
-"@scodi/greenit": major
-"@scodi/lighthouse": major
-"@scodi/mysql": major
-"@scodi/observatory": major
-"@scodi/ssllabs-server": major
+"@scodi/api": minor
+"@scodi/cli": minor
+"@scodi/common": minor
+"@scodi/docker": minor
+"@scodi/greenit": minor
+"@scodi/lighthouse": minor
+"@scodi/mysql": minor
+"@scodi/observatory": minor
+"@scodi/ssllabs-server": minor
 ---
 
 Initial release
