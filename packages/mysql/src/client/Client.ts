@@ -36,7 +36,12 @@ export class MySQLClient {
 		em.persist(reportEntity);
 		await em.flush();
 
-		return orm.close();
+		await orm.close();
+
+		// the connection is closed: drop the cached instances so the next
+		// save opens a fresh ORM instead of reusing a closed one
+		this.#orm = undefined;
+		this.#em = undefined;
 	}
 
 	private async createReportEntity(
