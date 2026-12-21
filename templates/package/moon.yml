@@ -6,6 +6,6 @@ project:
   title: Scodi {{ name }}
 stack: backend
 tags:
-- scodi
-- analysis
+- package
+- '{{ type }}'
 layer: application

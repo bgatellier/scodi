@@ -6,6 +6,6 @@ project:
   title: Scodi MySQL
 stack: backend
 tags:
-- scodi
 - listener
+- package
 layer: application

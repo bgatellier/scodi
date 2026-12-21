@@ -2,8 +2,6 @@ project:
   description: Builds a Docker image that distributes the Scodi CLI and its modules
   title: Scodi Docker
 stack: infrastructure
-tags:
-- scodi
 layer: automation
 
 tasks:

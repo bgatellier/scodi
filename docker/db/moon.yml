@@ -2,8 +2,6 @@ project:
   description: Provides a MySQL database for the docker local tests
   title: Scodi MySQL (docker local)
 stack: infrastructure
-tags:
-- scodi
 layer: automation
 
 tasks:

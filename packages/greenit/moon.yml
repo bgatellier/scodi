@@ -6,6 +6,6 @@ project:
   title: Scodi GreenIT
 stack: backend
 tags:
-- scodi
 - analysis
+- package
 layer: application

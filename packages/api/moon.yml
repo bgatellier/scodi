@@ -6,6 +6,6 @@ project:
   title: Scodi API
 stack: backend
 tags:
-- scodi
 - runner
+- package
 layer: application
