@@ -1,0 +1,33 @@
+project:
+  description: Builds a Docker image that distributes the Scodi CLI and its modules
+  title: Scodi Docker
+stack: infrastructure
+tags:
+- scodi
+layer: automation
+
+# The global tasks target TypeScript packages (bun build, biome, bun test...).
+# Inherit none of them and define the docker-specific tasks below.
+workspace:
+  inheritedTasks:
+    include: []
+
+tasks:
+  build:
+    command: docker build --file Dockerfile --tag scodi .
+    inputs:
+    - Dockerfile
+    options:
+      # The image lives in the docker daemon, not in the workspace:
+      # caching this task would skip rebuilds.
+      cache: false
+
+  # Build the image against the local verdaccio registry (e2e).
+  # --no-cache: the registry content is mutable and invisible to the build cache,
+  # the e2e must install what the registry currently serves.
+  build-e2e:
+    command: docker build --no-cache --add-host host.docker.internal:host-gateway --file Dockerfile --tag scodi:e2e --build-arg REGISTRY=http://host.docker.internal:4873 .
+    deps:
+    - registry:populate
+    options:
+      cache: false

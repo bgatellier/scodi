@@ -1,5 +1,3 @@
-$schema: ../../.moon/cache/schemas/project.json
-
 project:
   description: Provides an ephemeral verdaccio registry for the docker e2e tests
   title: Scodi Registry (docker e2e)

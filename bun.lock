@@ -15,6 +15,10 @@
         "tsconfig-moon": "catalog:",
       },
     },
+    "docker/scodi": {
+      "name": "@scodi/docker",
+      "version": "0.1.0",
+    },
     "packages/@types/greenit-analysis-cli": {
       "name": "@types/greenit-analysis-cli",
       "version": "0.1.0",
@@ -391,6 +395,8 @@
     "@scodi/cli": ["@scodi/cli@workspace:packages/cli"],
 
     "@scodi/common": ["@scodi/common@workspace:packages/common"],
+
+    "@scodi/docker": ["@scodi/docker@workspace:docker/scodi"],
 
     "@scodi/greenit": ["@scodi/greenit@workspace:packages/greenit"],
 

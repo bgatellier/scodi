@@ -1,5 +1,3 @@
-$schema: ../../.moon/cache/schemas/project.json
-
 language: typescript
 project:
   description: Starts an analysis by using a CLI
