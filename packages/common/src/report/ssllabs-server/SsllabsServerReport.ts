@@ -3,7 +3,7 @@ import type { Service } from "../../service/Service.js";
 import type { GenericReport, ReportArguments } from "../Report.js";
 import type { SsllabsServerGrade } from "./enum/SsllabsServerGrade.js";
 import type { SsllabsServerEndpoint } from "./model/SsllabsServerEndpoint.js";
-import type { SsllabsServerResult } from "./model/SsllabsServerResult.js";
+import type { SsllabsServerReadyResult } from "./model/SsllabsServerResult.js";
 
 /**
  * @see [Documentation ('grade' property)]{@link https://github.com/ssllabs/ssllabs-scan/blob/master/ssllabs-api-docs-v3.md#endpoint}
@@ -49,12 +49,14 @@ const computeEndpoints = (endpoints: SsllabsServerEndpoint[]): number => {
 	return sumGrades / grades.length;
 };
 
-export class SsllabsServerReport implements GenericReport<SsllabsServerResult> {
+export class SsllabsServerReport
+	implements GenericReport<SsllabsServerReadyResult>
+{
 	readonly #analyzedUrl: string;
 	readonly #date: Date;
 	readonly #grade: string;
 	readonly #normalizedGrade: number;
-	readonly #result: SsllabsServerResult;
+	readonly #result: SsllabsServerReadyResult;
 	readonly #resultUrl: string | undefined;
 	readonly #service: Service;
 	readonly #inputs: Pick<ValidatedAnalysisInput, "config" | "threshold">;
@@ -66,7 +68,7 @@ export class SsllabsServerReport implements GenericReport<SsllabsServerResult> {
 		resultUrl,
 		service,
 		inputs,
-	}: ReportArguments<SsllabsServerResult>) {
+	}: ReportArguments<SsllabsServerReadyResult>) {
 		this.#analyzedUrl = analyzedUrl;
 		this.#date = date;
 		this.#result = result;
@@ -94,7 +96,7 @@ export class SsllabsServerReport implements GenericReport<SsllabsServerResult> {
 		return this.#normalizedGrade;
 	}
 
-	get result(): SsllabsServerResult {
+	get result(): SsllabsServerReadyResult {
 		return this.#result;
 	}
 

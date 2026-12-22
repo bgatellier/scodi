@@ -7,6 +7,7 @@ import {
 	type ModuleMetadata,
 	type SsllabsServerConfig,
 	SsllabsServerReport,
+	type SsllabsServerResult,
 	SsllabsServerStatus,
 } from "@scodi/common";
 import { Client } from "./api/Client.js";
@@ -45,7 +46,7 @@ export class SsllabsServerModule
 
 	async #handleResult(
 		config: Config,
-		result: SsllabsServerReport["result"],
+		result: SsllabsServerResult,
 		triesQty: number,
 	): Promise<SsllabsServerReport> {
 		switch (result.status) {

@@ -1,8 +1,11 @@
-import type { SsllabsServerConfig, SsllabsServerReport } from "@scodi/common";
+import type {
+	SsllabsServerConfig,
+	SsllabsServerEndpoint,
+	SsllabsServerErrorResult,
+	SsllabsServerPendingResult,
+	SsllabsServerReadyResult,
+} from "@scodi/common";
 import { SsllabsServerGrade, SsllabsServerStatus } from "@scodi/common";
-
-type SsllabsServerResult = SsllabsServerReport["result"];
-type SsllabsServerEndpoint = SsllabsServerResult["endpoints"][number];
 
 export function generateMockEndpoint(
 	grade: SsllabsServerGrade,
@@ -15,7 +18,7 @@ export function generateMockEndpoint(
 		statusDetailsMessage: "HTTP_2",
 		grade,
 		futureGrade: null,
-		hasWarnings: "false",
+		hasWarnings: false,
 		progress: 100,
 		duration: 1000,
 		eta: 0,
@@ -25,23 +28,53 @@ export function generateMockEndpoint(
 
 export function generateMockResult(
 	config: SsllabsServerConfig,
-	status: SsllabsServerStatus = SsllabsServerStatus.READY,
-	statusMessage = "Ready",
 	endpoints: SsllabsServerEndpoint[] = [
 		generateMockEndpoint(SsllabsServerGrade.A),
 	],
-): SsllabsServerResult {
+): SsllabsServerReadyResult {
 	return {
 		host: config.host,
 		port: 443,
-		protocol: "TLSv1.3",
-		isPublic: true,
+		protocol: "http",
+		isPublic: false,
+		status: SsllabsServerStatus.READY,
+		startTime: 1723441218926,
+		testTime: 1723441518926,
+		engineVersion: "2.4.3",
+		criteriaVersion: "2009q",
+		endpoints,
+	};
+}
+
+export function generateMockErrorResult(
+	config: SsllabsServerConfig,
+	statusMessage: string,
+): SsllabsServerErrorResult {
+	return {
+		host: config.host,
+		port: 443,
+		protocol: "http",
+		status: SsllabsServerStatus.ERROR,
+		statusMessage,
+		engineVersion: "2.4.3",
+		criteriaVersion: "2009q",
+	};
+}
+
+export function generateMockPendingResult(
+	config: SsllabsServerConfig,
+	status: SsllabsServerStatus.DNS | SsllabsServerStatus.IN_PROGRESS,
+	statusMessage = "Assessment in progress",
+): SsllabsServerPendingResult {
+	return {
+		host: config.host,
+		port: 443,
+		protocol: "http",
+		isPublic: false,
 		status,
 		statusMessage,
-		startTime: "2024-08-12T08:20:18.926Z",
-		testTime: "2024-08-12T08:25:18.926Z",
-		engineVersion: "1.35.4",
-		criteriaVersion: "2009a",
-		endpoints,
+		startTime: 1723441218926,
+		engineVersion: "2.4.3",
+		criteriaVersion: "2009q",
 	};
 }

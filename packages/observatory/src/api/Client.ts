@@ -1,11 +1,14 @@
 import { env } from "node:process";
 import {
+	formatValidationIssues,
 	type ObservatoryConfig,
 	type ObservatoryReport,
+	ObservatoryScanSchema,
 	Request,
 } from "@scodi/common";
+import * as v from "valibot";
 import { ObservatoryError } from "../error/ObservatoryError.js";
-import { isScanError, type ScanError } from "./error/Error.js";
+import { ScanErrorSchema } from "./error/Error.js";
 
 export class Client {
 	readonly #apiUrl: string;
@@ -17,15 +20,25 @@ export class Client {
 	async requestResult(
 		config: ObservatoryConfig,
 	): Promise<ObservatoryReport["result"]> {
-		const scan = await Request.post<ObservatoryReport["result"] | ScanError>(
+		const body: unknown = await Request.post(
 			`${this.#apiUrl}scan?host=${config.host}`,
 		);
 
 		// Observatory API is unconventional, and does not take advantage of http verbs :/
-		if (isScanError(scan)) {
-			throw new ObservatoryError(String(scan.error), { cause: scan.message });
+		const scanError = v.safeParse(ScanErrorSchema, body);
+		if (scanError.success) {
+			throw new ObservatoryError(scanError.output.error, {
+				cause: scanError.output.message,
+			});
 		}
 
-		return scan;
+		const scan = v.safeParse(ObservatoryScanSchema, body);
+		if (!scan.success) {
+			throw new ObservatoryError(
+				`Unexpected response from the Observatory API: ${formatValidationIssues(scan.issues)}`,
+			);
+		}
+
+		return scan.output;
 	}
 }

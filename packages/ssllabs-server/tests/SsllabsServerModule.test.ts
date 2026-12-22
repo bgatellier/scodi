@@ -16,7 +16,11 @@ import {
 } from "vitest";
 import { SsllabsServerError } from "../src/error/SsllabsServerError.js";
 import { SsllabsServerModule } from "../src/SsllabsServerModule.js";
-import { generateMockResult } from "./data/Result.js";
+import {
+	generateMockErrorResult,
+	generateMockPendingResult,
+	generateMockResult,
+} from "./data/Result.js";
 
 const MOCK_CONF: SsllabsServerConfig = { host: "www.website.test" };
 
@@ -90,16 +94,8 @@ describe("SsllabsServerModule", () => {
 
 	it("waits and retries while the analysis is in progress", async () => {
 		queueApiResponses(
-			generateMockResult(
-				MOCK_CONF,
-				SsllabsServerStatus.IN_PROGRESS,
-				"Assessment in progress",
-			),
-			generateMockResult(
-				MOCK_CONF,
-				SsllabsServerStatus.IN_PROGRESS,
-				"Assessment in progress",
-			),
+			generateMockPendingResult(MOCK_CONF, SsllabsServerStatus.IN_PROGRESS),
+			generateMockPendingResult(MOCK_CONF, SsllabsServerStatus.IN_PROGRESS),
 			generateMockResult(MOCK_CONF),
 		);
 
@@ -113,7 +109,7 @@ describe("SsllabsServerModule", () => {
 
 	it("waits and retries while the DNS resolution is in progress", async () => {
 		queueApiResponses(
-			generateMockResult(
+			generateMockPendingResult(
 				MOCK_CONF,
 				SsllabsServerStatus.DNS,
 				"DNS resolution in progress",
@@ -129,13 +125,7 @@ describe("SsllabsServerModule", () => {
 	});
 
 	it("propagates the client error when the API reports a failed host", async () => {
-		queueApiResponses(
-			generateMockResult(
-				MOCK_CONF,
-				SsllabsServerStatus.ERROR,
-				"Assessment failed",
-			),
-		);
+		queueApiResponses(generateMockErrorResult(MOCK_CONF, "Assessment failed"));
 
 		const promise = createModule().startAnalysis(MOCK_CONF);
 
@@ -145,11 +135,7 @@ describe("SsllabsServerModule", () => {
 
 	it("throws an error when the status is unknown", async () => {
 		queueApiResponses(
-			generateMockResult(
-				MOCK_CONF,
-				SsllabsServerStatus.IN_PROGRESS,
-				"Assessment in progress",
-			),
+			generateMockPendingResult(MOCK_CONF, SsllabsServerStatus.IN_PROGRESS),
 			{
 				...generateMockResult(MOCK_CONF),
 				status: "MISSING",
@@ -159,8 +145,12 @@ describe("SsllabsServerModule", () => {
 
 		const promise = createModule().startAnalysis(MOCK_CONF);
 
+		// the client rejects the response: the status is not part of the
+		// schema, so the module never sees it
 		await expect(promise).rejects.toThrow(SsllabsServerError);
-		await expect(promise).rejects.toThrow("Unknown status");
+		await expect(promise).rejects.toThrow(
+			"Unexpected response from the SSL Labs API",
+		);
 	});
 
 	it("throws an error when the maximum number of tries is reached", async () => {
@@ -168,11 +158,7 @@ describe("SsllabsServerModule", () => {
 		for (let tryQty = 0; tryQty <= 100; tryQty++) {
 			fetchSpy.mockResolvedValueOnce(
 				jsonResponse(
-					generateMockResult(
-						MOCK_CONF,
-						SsllabsServerStatus.IN_PROGRESS,
-						"Assessment in progress",
-					),
+					generateMockPendingResult(MOCK_CONF, SsllabsServerStatus.IN_PROGRESS),
 				),
 			);
 		}

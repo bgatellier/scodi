@@ -246,6 +246,9 @@ catalogs:
     typescript:
       specifier: ^7.0.0
       version: 7.1.2
+    valibot:
+      specifier: ^1.6.0
+      version: 1.6.0
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
@@ -382,6 +385,9 @@ importers:
       pino-pretty:
         specifier: 'catalog:'
         version: 13.2.0
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@config/vitest':
         specifier: workspace:*
@@ -530,6 +536,9 @@ importers:
       '@scodi/common':
         specifier: workspace:^
         version: link:../common
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@config/vitest':
         specifier: workspace:*
@@ -555,6 +564,9 @@ importers:
       '@scodi/common':
         specifier: workspace:^
         version: link:../common
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@config/vitest':
         specifier: workspace:*
@@ -3232,6 +3244,14 @@ packages:
 
   v8-compile-cache-lib@3.0.1:
     resolution: {integrity: sha512-wa7YjyUGfNZngI/vtK0UHAN+lgDCxBPCylVXGp0zu59Fz5aiGtNXaq3DhIov063MorB+VfufLh3JlF2KdTK3xg==}
+
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   vite@8.4.4:
     resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
@@ -6285,6 +6305,10 @@ snapshots:
   uuid@8.3.2: {}
 
   v8-compile-cache-lib@3.0.1: {}
+
+  valibot@1.6.0(typescript@7.1.2):
+    optionalDependencies:
+      typescript: 7.1.2
 
   vite@8.4.4(@types/node@22.20.8)(yaml@2.9.1):
     dependencies:
