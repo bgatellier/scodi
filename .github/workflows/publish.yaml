@@ -1,8 +1,11 @@
-name: Release
+# WARNING: npm trusted publishing is active for this workflow.
+# Each published @scodi/* package on npmjs.com declares a trusted publisher
+# that matches THIS WORKFLOW FILENAME exactly (publish.yaml). Renaming or
+# moving this file breaks OIDC authentication for every package until the
+# trusted publisher settings are updated on npmjs.com accordingly.
+# If you rename this file, update all trusted publisher configurations.
 
-permissions:
-  pull-requests: write
-  contents: write
+name: Release
 
 on:
   push:
@@ -11,15 +14,23 @@ on:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  release:
-    name: Release
+  version:
+    name: Version packages
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    defaults:
-      run:
-        shell: bash
-
+    # No id-token here: this job only versions and opens the release PR.
+    # Permissions are declared per job so the OIDC minting power stays
+    # scoped to the publish job (changesets.dev/guide/automating).
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -31,17 +42,54 @@ jobs:
         with:
           auto-install: true
 
-      - name: Sync Git hooks
-        run: moon sync vcs-hooks
-
       - name: Install workspace dependencies
-        run: bun install
+        run: pnpm install --frozen-lockfile
 
       - name: Create Release Pull Request
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           pr-title: Next releases
-          commit-message: Prepare the next releases 
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: Prepare the next releases
+          # v2 requires the token through this input; the GITHUB_TOKEN env
+          # var is no longer honored (and a mismatching one fails the step).
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    name: Publish packages
+    needs: version
+    # Publish only when the "Next releases" PR was just merged (no pending
+    # changesets left). On pushes with pending changesets the version job
+    # opens/updates the PR and this job is skipped; on later pushes with
+    # nothing to publish, changeset publish is a no-op.
+    if: needs.version.outputs.has-changesets == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # id-token is scoped to this job only: it is the only one allowed to
+    # mint OIDC tokens for npm trusted publishing.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Moon toolchain
+        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0
+        with:
+          auto-install: true
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and publish packages
+        # Only projects tagged both `package` and `publishable` are built
+        # (the 8 public packages; @types and the docker image are excluded).
+        # `changeset publish` skips versions already on the registry, so
+        # later pushes to main are no-ops, and skips private packages
+        # (@scodi/docker). Authentication is OIDC trusted publishing: each
+        # package must trust this workflow file (publish.yaml) on npmjs.com,
+        # with direct publishing allowed.
+        run: moon run :build --query "tag=package && tag=publishable" && pnpm exec changeset publish
