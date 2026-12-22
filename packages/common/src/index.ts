@@ -49,6 +49,10 @@ export {
 	type ModuleServerInterface,
 } from "./module/server/ModuleServerInterface.js";
 export { GreenITReport } from "./report/greenit/GreenITReport.js";
+export {
+	type GreenITResult,
+	GreenITResultSchema,
+} from "./report/greenit/GreenITResult.js";
 export { LighthouseReport } from "./report/lighthouse/LighthouseReport.js";
 export {
 	type ObservatoryScanGrade,

@@ -2,18 +2,22 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import {
+	formatValidationIssues,
 	type GreenITConfig,
 	type GreenITReport,
+	GreenITResultSchema,
 	getPuppeteerBrowserExecutablePath,
 } from "@scodi/common";
 import {
 	createJsonReports,
-	type JSONReport,
 	type Options,
 } from "greenit-analysis-cli/src/cli-core/analysis.js";
 import { translator } from "greenit-analysis-cli/src/cli-core/translator.js";
 import puppeteer from "puppeteer-core";
+import * as v from "valibot";
 import { GreenITError } from "../error/GreenITError.js";
+import { GreenITJsonReportSchema } from "./GreenITJsonReportSchema.js";
+import { parseGreenITDate } from "./parseGreenITDate.js";
 
 const DEFAULT_OPTIONS: Options = {
 	ci: true,
@@ -72,27 +76,55 @@ export async function requestResult(
 			translator,
 		);
 
-		const jsonReport = JSON.parse(
+		const rawReport: unknown = JSON.parse(
 			readFileSync(reports[0].path, { encoding: "utf-8" }),
-		) as JSONReport;
+		);
 
-		if (jsonReport.success === false) {
+		const jsonReport = v.safeParse(GreenITJsonReportSchema, rawReport);
+		if (!jsonReport.success) {
+			throw new GreenITError(
+				`Unexpected GreenIT report structure: ${formatValidationIssues(jsonReport.issues)}`,
+			);
+		}
+
+		if (jsonReport.output.success === false) {
 			throw new GreenITError(
 				"Error during GreenIT analysis. Increasing the timeout can be a solution",
 			);
 		}
 
-		return {
-			...jsonReport.pages[0].actions[0],
-			success: jsonReport.success,
-			nbBestPracticesToCorrect: jsonReport.nbBestPracticesToCorrect,
-			date: jsonReport.date,
-			pageInformations: jsonReport.pageInformations,
-			tryNb: jsonReport.tryNb,
-			tabId: jsonReport.tabId,
-			index: jsonReport.index,
-			url: jsonReport.url,
-		};
+		const result = v.safeParse(GreenITResultSchema, {
+			...jsonReport.output.pages[0].actions[0],
+			success: jsonReport.output.success,
+			nbBestPracticesToCorrect: jsonReport.output.nbBestPracticesToCorrect,
+			date: jsonReport.output.date,
+			pageInformations: jsonReport.output.pageInformations,
+			tryNb: jsonReport.output.tryNb,
+			tabId: jsonReport.output.tabId,
+			index: jsonReport.output.index,
+			url: jsonReport.output.url,
+		});
+
+		if (!result.success) {
+			throw new GreenITError(
+				`Unexpected GreenIT result: ${formatValidationIssues(result.issues)}`,
+			);
+		}
+
+		// The CLI formats the report date with the analysis language
+		// (toLocaleDateString/toLocaleTimeString): "09/02/2023 23:32:57" in
+		// fr, "6/2/2025 6:25:48 AM" in en. new Date() misparses these strings
+		// (month and day are swapped in fr, Invalid Date when the day is above
+		// 12), so the date is parsed with the same language and normalized to
+		// an ISO timestamp that every consumer can read unambiguously.
+		const date = parseGreenITDate(result.output.date, options.language);
+		if (date === null) {
+			throw new GreenITError(
+				`Unexpected GreenIT result: cannot parse the report date ${JSON.stringify(result.output.date)}`,
+			);
+		}
+
+		return { ...result.output, date: date.toISOString() };
 	} catch (error) {
 		if (typeof error === "string") {
 			throw new GreenITError(error);

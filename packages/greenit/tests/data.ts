@@ -107,6 +107,10 @@ const Conf: GreenITConfig = {
 	url: "https://www.ipcc.ch",
 	device: "iPhoneX",
 	timeout: 5000,
+	// the mocked reports hold fr-formatted dates (DD/MM/YYYY HH:mm:ss, as
+	// produced by greenit-analysis-cli with the fr language), so the analysis
+	// language must be fr for the client to parse them
+	language: "fr",
 };
 
 export { Conf, ErrorReport, SuccessReport };

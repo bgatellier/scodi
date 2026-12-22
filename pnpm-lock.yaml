@@ -434,6 +434,9 @@ importers:
       puppeteer-core:
         specifier: catalog:puppeteerGreenIT
         version: 24.43.1(bare-buffer@3.7.4)
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@config/vitest':
         specifier: workspace:*
