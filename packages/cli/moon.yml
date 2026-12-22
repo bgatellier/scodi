@@ -4,6 +4,6 @@ project:
   title: Scodi CLI
 stack: backend
 tags:
-- runner
 - package
+- publishable
 layer: tool

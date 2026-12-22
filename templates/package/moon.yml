@@ -7,5 +7,5 @@ project:
 stack: backend
 tags:
 - package
-- '{{ type }}'
+- publishable
 layer: application

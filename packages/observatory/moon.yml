@@ -6,6 +6,6 @@ project:
   title: Scodi Observatory
 stack: backend
 tags:
-- analysis
 - package
+- publishable
 layer: application

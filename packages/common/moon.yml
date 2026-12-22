@@ -7,4 +7,5 @@ project:
 stack: backend
 tags:
 - package
+- publishable
 layer: library
