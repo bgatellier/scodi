@@ -1,6 +1,6 @@
 {
   "name": "@scodi/observatory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Analyses URLs with Mozilla Observatory",
   "homepage": "https://github.com/bgatellier/scodi",
   "bugs": {
@@ -37,7 +37,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@scodi/cli": "workspace:^0.1.0"
+    "@scodi/cli": "workspace:^0.2.0"
   },
   "engines": {
     "node": ">=22.12.0"
