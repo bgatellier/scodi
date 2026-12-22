@@ -88,6 +88,11 @@ jobs:
       - name: Create Release Pull Request
         uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          # The action runs `script` through @actions/exec without a shell,
+          # so the version + lockfile regeneration lives in a script file.
+          # See scripts/version-release.sh for why the lockfile must be
+          # regenerated in the same step.
+          script: bash scripts/version-release.sh
           pr-title: Next releases
           commit-message: Prepare the next releases
           # Action v2 takes the token through this input.
