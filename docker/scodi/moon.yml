@@ -3,7 +3,7 @@ project:
   title: Scodi Docker
 stack: infrastructure
 tags:
-- scodi
+- publishable
 layer: automation
 
 tasks:

@@ -8,8 +8,8 @@ on:
     types: [opened, synchronize, reopened]
 
 jobs:
-  list-typescript-projects:
-    name: List TypeScript projects
+  list-packages:
+    name: List packages
     runs-on: ubuntu-latest
     outputs:
       list: ${{ steps.moon-query.outputs.projects }}
@@ -35,10 +35,10 @@ jobs:
         run: |
           if [[ "$ONLY_AFFECTED" == "true" ]]; then
             # https://moonrepo.dev/docs/commands/query/projects#affected-projects
-            projects=$(moon query changed-files | moon query projects --affected --language typescript --tags scodi)
+            projects=$(moon query changed-files | moon query projects "tag=package && tag=publishable" --affected)
           else
             # https://moonrepo.dev/docs/commands/query/projects
-            projects=$(moon query projects --language typescript --tags scodi)
+            projects=$(moon query projects "tag=package && tag=publishable")
           fi
           # keep the JSON on a single line so it fits in a single $GITHUB_OUTPUT entry
           projects=$(echo "$projects" | tr -d "[:space:]")
@@ -47,15 +47,15 @@ jobs:
   sonarcloud:
     name: Code coverage
     runs-on: ubuntu-latest
-    needs: list-typescript-projects
+    needs: list-packages
     # Do not run this job if no project have been changed
     # Note: GitHub performs loose equality comparisons; env.PROJECTS is an array, so GitHub coerces the type to NaN.
     # And when NaN is one of the operands of any relational comparison (>, <, >=, <=), the result is always false.
     # https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/evaluate-expressions-in-workflows-and-actions#operators
-    if: ${{ toJSON(fromJSON(needs.list-typescript-projects.outputs.list).projects) != '[]' }}
+    if: ${{ toJSON(fromJSON(needs.list-packages.outputs.list).projects) != '[]' }}
     strategy:
       matrix:
-        projects: ${{ fromJSON(needs.list-typescript-projects.outputs.list).projects }}
+        projects: ${{ fromJSON(needs.list-packages.outputs.list).projects }}
     defaults:
       run:
         shell: bash

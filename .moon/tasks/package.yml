@@ -1,9 +1,6 @@
-# Tasks for TypeScript packages only (tsc, vitest, biome...).
-# Scoped with inheritedBy so that docker projects (language: unknown)
-# do not inherit them: biome only lints TypeScript files (see the
-# files.includes patterns in biome.jsonc), so checking them is pointless.
+# Tasks for npm packages (tsc, vitest, biome...).
 inheritedBy:
-  language: typescript
+  tag: package
 
 tasks:
   compile:

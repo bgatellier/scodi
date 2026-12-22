@@ -2,8 +2,6 @@ project:
   description: Provides an ephemeral verdaccio registry for the docker local tests
   title: Scodi Registry (docker local)
 stack: infrastructure
-tags:
-- scodi
 layer: automation
 
 tasks:

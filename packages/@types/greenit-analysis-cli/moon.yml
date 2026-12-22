@@ -2,8 +2,12 @@ $schema: ../../../.moon/cache/schemas/project.json
 
 language: typescript
 stack: backend
+tags:
+- package
 workspace:
   inheritedTasks:
+    # Inherits the shared tasks (tag `package`) but narrows them to `check`
+    # only: this package only ships .d.ts files, with no build output or tests.
     include:
     - check
 layer: library

@@ -17,13 +17,3 @@ variables:
     type: 'string'
     required: true
     order: 1
-  type:
-    prompt: 'What does your module do?'
-    type: 'enum'
-    values:
-      - label: Analyzes URLs using a third-party service
-        value: analysis
-      - label: Do thing with the results of the analysis
-        value: listener
-    default: analysis
-    order: 2

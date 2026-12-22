@@ -6,5 +6,6 @@ project:
   title: Scodi Common
 stack: backend
 tags:
-- scodi
+- package
+- publishable
 layer: library
