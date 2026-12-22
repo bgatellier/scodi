@@ -88,6 +88,10 @@ jobs:
       - name: Create Release Pull Request
         uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          # `changeset version` doesn't update pnpm-lock.yaml, so regenerate it
+          # in the same step — via a script file, because the action runs
+          # `script` without a shell (no inline `&&` chain).
+          script: bash scripts/version-release.sh
           pr-title: Next releases
           commit-message: Prepare the next releases
           # Action v2 takes the token through this input.
