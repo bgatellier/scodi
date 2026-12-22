@@ -1,15 +1,15 @@
 import { stringify } from "node:querystring";
 import {
+	formatValidationIssues,
 	Request,
 	type SsllabsServerConfig,
-	type SsllabsServerReport,
+	type SsllabsServerResult,
+	SsllabsServerResultSchema,
 	SsllabsServerStatus,
 } from "@scodi/common";
+import * as v from "valibot";
 import { SsllabsServerError } from "../error/SsllabsServerError.js";
-import {
-	isSsllabsServerApiError,
-	type SsllabsServerApiError,
-} from "./Error.js";
+import { SsllabsServerApiErrorSchema } from "./Error.js";
 
 const API_URL = "https://api.ssllabs.com/api/v3";
 const SERVICE_URL = "https://www.ssllabs.com/ssltest/analyze.html?d=";
@@ -19,7 +19,7 @@ export class Client {
 
 	public async launchAnalysis(
 		conf: SsllabsServerConfig,
-	): Promise<SsllabsServerReport["result"]> {
+	): Promise<SsllabsServerResult> {
 		this.#conf = conf;
 
 		return this.#requestApi();
@@ -33,7 +33,7 @@ export class Client {
 		return SERVICE_URL + this.getProjectUrl();
 	}
 
-	public async getResult(): Promise<SsllabsServerReport["result"]> {
+	public async getResult(): Promise<SsllabsServerResult> {
 		// avoid starting a new analysis instead of requesting the results
 		if ("string" === typeof this.#conf.startNew) {
 			delete this.#conf.startNew;
@@ -62,13 +62,12 @@ export class Client {
 		return `${API_URL}${path}?${query}`;
 	}
 
-	async #requestApi(): Promise<SsllabsServerReport["result"]> {
-		const host = await Request.get<
-			SsllabsServerReport["result"] | SsllabsServerApiError
-		>(this.#generateApiUrl("/analyze"));
+	async #requestApi(): Promise<SsllabsServerResult> {
+		const body: unknown = await Request.get(this.#generateApiUrl("/analyze"));
 
-		if (isSsllabsServerApiError(host)) {
-			const errorMessage = host.errors
+		const apiError = v.safeParse(SsllabsServerApiErrorSchema, body);
+		if (apiError.success) {
+			const errorMessage = apiError.output.errors
 				.map((error) => {
 					return `error in field ${error.field}: ${error.message}`;
 				})
@@ -77,10 +76,17 @@ export class Client {
 			throw new SsllabsServerError(errorMessage);
 		}
 
-		if (host.status === SsllabsServerStatus.ERROR) {
-			throw new SsllabsServerError(host.statusMessage);
+		const result = v.safeParse(SsllabsServerResultSchema, body);
+		if (!result.success) {
+			throw new SsllabsServerError(
+				`Unexpected response from the SSL Labs API: ${formatValidationIssues(result.issues)}`,
+			);
 		}
 
-		return host;
+		if (result.output.status === SsllabsServerStatus.ERROR) {
+			throw new SsllabsServerError(result.output.statusMessage);
+		}
+
+		return result.output;
 	}
 }

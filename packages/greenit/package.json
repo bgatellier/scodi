@@ -36,7 +36,8 @@
   "dependencies": {
     "@scodi/common": "workspace:^",
     "greenit-analysis-cli": "catalog:",
-    "puppeteer-core": "catalog:puppeteerGreenIT"
+    "puppeteer-core": "catalog:puppeteerGreenIT",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@config/vitest": "workspace:*",

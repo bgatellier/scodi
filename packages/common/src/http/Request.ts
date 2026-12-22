@@ -4,19 +4,27 @@ const BASE_HEADER: Record<"Content-Type", string> = {
 	"Content-Type": "application/json",
 };
 
-export async function get<T>(url: string): Promise<T> {
+/**
+ * The response body is returned unvalidated: callers are responsible for
+ * validating it against the schema of the API they query.
+ */
+export async function get(url: string): Promise<unknown> {
 	const response = await fetch(url, {
 		method: "GET",
 		headers: BASE_HEADER,
 	});
 
-	return response.json() as Promise<T>;
+	return response.json();
 }
 
-export async function post<T>(
+/**
+ * The response body is returned unvalidated: callers are responsible for
+ * validating it against the schema of the API they query.
+ */
+export async function post(
 	url: string,
 	body: ParsedUrlQueryInput = {},
-): Promise<T> {
+): Promise<unknown> {
 	const stringifiedBody = JSON.stringify(body);
 
 	const response = await fetch(url, {
@@ -25,5 +33,5 @@ export async function post<T>(
 		headers: BASE_HEADER,
 	});
 
-	return response.json() as Promise<T>;
+	return response.json();
 }

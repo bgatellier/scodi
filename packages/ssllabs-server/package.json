@@ -27,7 +27,8 @@
     ".env.schema.json"
   ],
   "dependencies": {
-    "@scodi/common": "workspace:^"
+    "@scodi/common": "workspace:^",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@config/vitest": "workspace:*",

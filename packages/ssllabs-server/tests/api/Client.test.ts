@@ -11,9 +11,12 @@ import {
 	vi,
 } from "vitest";
 import { Client } from "../../src/api/Client.js";
-import { isSsllabsServerApiError } from "../../src/api/Error.js";
 import { SsllabsServerError } from "../../src/error/SsllabsServerError.js";
-import { generateMockResult } from "../data/Result.js";
+import {
+	generateMockErrorResult,
+	generateMockPendingResult,
+	generateMockResult,
+} from "../data/Result.js";
 
 const MOCK_CONF: SsllabsServerConfig = { host: "www.website.test" };
 
@@ -122,11 +125,7 @@ describe("Client", () => {
 
 	it("launchAnalysis throws an error when the host status is ERROR", async () => {
 		queueApiResponses(
-			generateMockResult(
-				MOCK_CONF,
-				SsllabsServerStatus.ERROR,
-				"Unable to resolve domain name",
-			),
+			generateMockErrorResult(MOCK_CONF, "Unable to resolve domain name"),
 		);
 
 		const client = new Client();
@@ -136,15 +135,33 @@ describe("Client", () => {
 		await expect(promise).rejects.toThrow("Unable to resolve domain name");
 	});
 
+	it("launchAnalysis throws an error when the API response does not match the expected schema", async () => {
+		queueApiResponses({
+			host: "www.website.test",
+			status: SsllabsServerStatus.READY,
+			// startTime and endpoints are missing
+		});
+
+		const client = new Client();
+		const promise = client.launchAnalysis(MOCK_CONF);
+
+		await expect(promise).rejects.toThrow(SsllabsServerError);
+		await expect(promise).rejects.toThrow(
+			"Unexpected response from the SSL Labs API",
+		);
+		// the validation issues are formatted in the error message
+		await expect(promise).rejects.toThrow("startTime");
+		await expect(promise).rejects.toThrow("endpoints");
+	});
+
 	it("getResult does not request a new analysis", async () => {
 		const CONF_WITH_START_NEW: SsllabsServerConfig = {
 			host: "www.website.test",
 			startNew: "on",
 		};
-		const IN_PROGRESS_RESULT = generateMockResult(
+		const IN_PROGRESS_RESULT = generateMockPendingResult(
 			CONF_WITH_START_NEW,
 			SsllabsServerStatus.IN_PROGRESS,
-			"Assessment in progress",
 		);
 		const READY_RESULT = generateMockResult(CONF_WITH_START_NEW);
 		queueApiResponses(IN_PROGRESS_RESULT, READY_RESULT);
@@ -173,21 +190,5 @@ describe("Client", () => {
 		expect(client.getAnalyzeUrl()).toBe(
 			`https://www.ssllabs.com/ssltest/analyze.html?d=${MOCK_CONF.host}`,
 		);
-	});
-});
-
-describe("isSsllabsServerApiError", () => {
-	it("returns true when the object holds an errors array", () => {
-		expect(isSsllabsServerApiError({ errors: [] })).toBe(true);
-		expect(
-			isSsllabsServerApiError({
-				errors: [{ field: "host", message: "Invalid hostname" }],
-			}),
-		).toBe(true);
-	});
-
-	it("returns false when the object is an analysis result", () => {
-		expect(isSsllabsServerApiError(generateMockResult(MOCK_CONF))).toBe(false);
-		expect(isSsllabsServerApiError({})).toBe(false);
 	});
 });

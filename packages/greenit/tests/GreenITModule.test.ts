@@ -2,6 +2,7 @@ import type { ModuleMetadata } from "@scodi/common";
 import type { createJsonReports } from "greenit-analysis-cli/src/cli-core/analysis.js";
 import { vol } from "memfs";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { GreenITError } from "../src/error/GreenITError.js";
 import { GreenITModule } from "../src/GreenITModule.js";
 import { Conf, ErrorReport, SuccessReport } from "./data.js";
 
@@ -58,7 +59,12 @@ describe("Run GreenIT analysis", () => {
 		const analysisReport = await module.startAnalysis(Conf);
 
 		expect(analysisReport).toHaveProperty("analyzedUrl", SuccessReport.url);
-		expect(analysisReport).toHaveProperty("date", new Date(SuccessReport.date));
+		// SuccessReport.date is "09/02/2023 23:32:57", a fr date (DD/MM/YYYY):
+		// the 9th of February 2023, not September 2nd as new Date() would read it
+		expect(analysisReport).toHaveProperty(
+			"date",
+			new Date(2023, 1, 9, 23, 32, 57),
+		);
 		expect(analysisReport).toHaveProperty(
 			"grade",
 			SuccessReport.pages[0].actions[0].grade,
@@ -172,5 +178,65 @@ describe("Run GreenIT analysis", () => {
 			threshold: THRESHOLD,
 		});
 		expect(analysisReport.isThresholdReached()).toStrictEqual(false);
+	});
+
+	it("should throw a clear error when the report structure is unexpected", async () => {
+		vol.fromJSON({
+			"./NoPagesReport.json": JSON.stringify({ success: true }),
+			"./GarbageReport.json": JSON.stringify({ foo: "bar" }),
+		});
+
+		const moduleMetadata: ModuleMetadata = {
+			id: "1234",
+			type: "analysis",
+			name: "Green IT",
+			service: {
+				name: "Green IT",
+			},
+		};
+
+		for (const [path, issuePath] of [
+			["./NoPagesReport.json", "pages"],
+			["./GarbageReport.json", "success"],
+		] as const) {
+			createJsonReportsMock.mockResolvedValue([{ path, name: path }]);
+
+			const module = new GreenITModule(moduleMetadata, true);
+			const promise = module.startAnalysis(Conf);
+
+			await expect(promise).rejects.toThrow(GreenITError);
+			await expect(promise).rejects.toThrow(
+				"Unexpected GreenIT report structure",
+			);
+			// the validation issues are formatted in the error message
+			await expect(promise).rejects.toThrow(issuePath);
+		}
+	});
+
+	it("should throw a clear error when the report does not match the result contract", async () => {
+		vol.fromJSON({
+			"./NoGradeReport.json": JSON.stringify({
+				success: true,
+				pages: [{ actions: [{ ecoIndex: 70 }] }],
+			}),
+		});
+		createJsonReportsMock.mockResolvedValue([
+			{ path: "./NoGradeReport.json", name: "NoGradeReport.json" },
+		]);
+
+		const moduleMetadata: ModuleMetadata = {
+			id: "1234",
+			type: "analysis",
+			name: "Green IT",
+			service: {
+				name: "Green IT",
+			},
+		};
+
+		const module = new GreenITModule(moduleMetadata, true);
+		const promise = module.startAnalysis(Conf);
+
+		await expect(promise).rejects.toThrow(GreenITError);
+		await expect(promise).rejects.toThrow("Unexpected GreenIT result");
 	});
 });

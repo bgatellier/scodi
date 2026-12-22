@@ -49,15 +49,42 @@ export {
 	type ModuleServerInterface,
 } from "./module/server/ModuleServerInterface.js";
 export { GreenITReport } from "./report/greenit/GreenITReport.js";
+export {
+	type GreenITResult,
+	GreenITResultSchema,
+} from "./report/greenit/GreenITResult.js";
 export { LighthouseReport } from "./report/lighthouse/LighthouseReport.js";
-export type { ObservatoryScanGrade } from "./report/observatory/enum/ObservatoryScanGrade.js";
+export {
+	type ObservatoryScanGrade,
+	ObservatoryScanGradeSchema,
+} from "./report/observatory/enum/ObservatoryScanGrade.js";
+export {
+	type ObservatoryScan,
+	ObservatoryScanSchema,
+} from "./report/observatory/model/ObservatoryScan.js";
 export { ObservatoryReport } from "./report/observatory/ObservatoryReport.js";
 export type { GenericReport } from "./report/Report.js";
 export type { Result } from "./report/Result.js";
 export { SsllabsServerGrade } from "./report/ssllabs-server/enum/SsllabsServerGrade.js";
 export { SsllabsServerStatus } from "./report/ssllabs-server/enum/SsllabsServerStatus.js";
+export {
+	type SsllabsServerEndpoint,
+	SsllabsServerEndpointSchema,
+	SsllabsServerPartialEndpointSchema,
+} from "./report/ssllabs-server/model/SsllabsServerEndpoint.js";
+export {
+	type SsllabsServerErrorResult,
+	SsllabsServerErrorResultSchema,
+	type SsllabsServerPendingResult,
+	SsllabsServerPendingResultSchema,
+	type SsllabsServerReadyResult,
+	SsllabsServerReadyResultSchema,
+	type SsllabsServerResult,
+	SsllabsServerResultSchema,
+} from "./report/ssllabs-server/model/SsllabsServerResult.js";
 export { SsllabsServerReport } from "./report/ssllabs-server/SsllabsServerReport.js";
 export { getPuppeteerBrowserExecutablePath } from "./utils/puppeteer.js";
+export { formatValidationIssues } from "./validation/formatValidationIssues.js";
 export {
 	getAnalysisValidationSchema,
 	validateAnalysisInput,

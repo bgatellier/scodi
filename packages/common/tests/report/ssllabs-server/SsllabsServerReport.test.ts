@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SsllabsServerGrade } from "../../../src/report/ssllabs-server/enum/SsllabsServerGrade.js";
 import { SsllabsServerStatus } from "../../../src/report/ssllabs-server/enum/SsllabsServerStatus.js";
 import type { SsllabsServerEndpoint } from "../../../src/report/ssllabs-server/model/SsllabsServerEndpoint.js";
-import type { SsllabsServerResult } from "../../../src/report/ssllabs-server/model/SsllabsServerResult.js";
+import type { SsllabsServerReadyResult } from "../../../src/report/ssllabs-server/model/SsllabsServerResult.js";
 import { SsllabsServerReport } from "../../../src/report/ssllabs-server/SsllabsServerReport.js";
 
 const generateMockEndpoint = (
@@ -16,7 +16,7 @@ const generateMockEndpoint = (
 		statusDetailsMessage: "HTTP_2",
 		grade,
 		futureGrade: null,
-		hasWarnings: "false",
+		hasWarnings: false,
 		progress: 100,
 		duration: 1000,
 		eta: 0,
@@ -26,7 +26,7 @@ const generateMockEndpoint = (
 
 const generateMockResult = (
 	endpoints: SsllabsServerEndpoint[],
-): SsllabsServerResult => {
+): SsllabsServerReadyResult => {
 	return {
 		host: "www.website.test",
 		port: 443,
@@ -34,8 +34,8 @@ const generateMockResult = (
 		isPublic: true,
 		status: SsllabsServerStatus.READY,
 		statusMessage: "Ready",
-		startTime: "2024-08-12T08:20:18.926Z",
-		testTime: "2024-08-12T08:25:18.926Z",
+		startTime: 1723441218926,
+		testTime: 1723441518926,
 		engineVersion: "1.35.4",
 		criteriaVersion: "2009a",
 		endpoints,
