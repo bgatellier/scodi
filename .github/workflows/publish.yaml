@@ -14,23 +14,28 @@ on:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
+# No workflow-level permissions: each job declares exactly what it needs
+# (hardening pattern recommended by changesets/action for trusted publishing).
+permissions: {}
+
 defaults:
   run:
     shell: bash
 
 jobs:
-  version:
-    name: Version packages
+  select-mode:
+    name: Select mode
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # No id-token here: this job only versions and opens the release PR.
-    # Permissions are declared per job so the OIDC minting power stays
-    # scoped to the publish job (changesets.dev/guide/automating).
+    # Decides what this push should do (runs `changeset publish-plan`):
+    # - "version": pending changesets -> open/update the release PR
+    # - "publish": no pending changesets, but packages to publish or tags to
+    #   create (including tag-only releases like the private @scodi/docker)
+    # - "none": nothing to do -> the other jobs are skipped entirely
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     outputs:
-      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
+      mode: ${{ steps.select-mode.outputs.mode }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -42,33 +47,63 @@ jobs:
         with:
           auto-install: true
 
+      # Keep the explicit install in this job: the sub-action invokes the
+      # changesets CLI directly (node <cli bin>) and no moon task runs before
+      # it here — moon only auto-installs dependencies when running tasks.
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Select mode
+        id: select-mode
+        uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+
+  version:
+    name: Version packages
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # No id-token here: this job only versions and opens the release PR.
+    # The OIDC minting power stays scoped to the publish job.
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Moon toolchain
+        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0
+        with:
+          auto-install: true
+
+      # Keep the explicit install in this job: same reason as select-mode —
+      # the sub-action runs `changeset version` directly and no moon task
+      # runs before it here.
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Create Release Pull Request
-        id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           pr-title: Next releases
           commit-message: Prepare the next releases
-          # v2 requires the token through this input; the GITHUB_TOKEN env
-          # var is no longer honored (and a mismatching one fails the step).
+          # Action v2 takes the token through this input.
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   publish:
     name: Publish packages
-    needs: version
-    # Publish only when the "Next releases" PR was just merged (no pending
-    # changesets left). On pushes with pending changesets the version job
-    # opens/updates the PR and this job is skipped; on later pushes with
-    # nothing to publish, changeset publish is a no-op.
-    if: needs.version.outputs.has-changesets == 'false'
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # id-token is scoped to this job only: it is the only one allowed to
-    # mint OIDC tokens for npm trusted publishing.
+    # mint OIDC tokens for npm trusted publishing. contents: write lets the
+    # action push the release git tags through the GitHub API.
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - name: Checkout code
@@ -81,15 +116,16 @@ jobs:
         with:
           auto-install: true
 
-      - name: Install workspace dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Build packages
+        # Only projects tagged both `package` and `publishable` are built.
+        run: moon run :build --query "tag=package && tag=publishable"
 
-      - name: Build and publish packages
-        # Only projects tagged both `package` and `publishable` are built
-        # (the 8 public packages; @types and the docker image are excluded).
-        # `changeset publish` skips versions already on the registry, so
-        # later pushes to main are no-ops, and skips private packages
-        # (@scodi/docker). Authentication is OIDC trusted publishing: each
-        # package must trust this workflow file (publish.yaml) on npmjs.com,
-        # with direct publishing allowed.
-        run: moon run :build --query "tag=package && tag=publishable" && pnpm exec changeset publish
+      - name: Publish packages
+        uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: pnpm exec changeset publish
+          push-git-tags: true
+          # Keep false: the action default is true, which would create one
+          # GitHub release per tag (docker included).
+          create-github-releases: false
