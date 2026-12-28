@@ -56,7 +56,7 @@ Run from the repository root. Task definitions live in
 | `moon run <pkg>:build` | Build one package |
 | `moon run :check` | Biome lint + format check |
 | `moon run :compile` | Type-check without emitting |
-| `moon run :deadcode` | Knip dead code check (unused files, exports, dependencies), run once at the workspace root; config in `knip.jsonc` |
+| `moon run :deadcode` | Knip dead code check (unused files, exports, dependencies); config in `knip.jsonc` |
 | `moon run :test` | Run all tests |
 | `moon run <pkg>:test` | Run one package's tests |
 | `moon run <pkg>:test -- <file>` | Run a single test file (args pass through to `vitest run`) |
@@ -110,7 +110,7 @@ layer: application  # or "tool" for CLI/runner packages
 
 | Workflow | Trigger | What it runs |
 |----------|---------|--------------|
-| `code-quality.yaml` | Pull requests | `moon ci :check`, `moon ci :compile`, and `moon ci :build --downstream none` |
+| `code-quality.yaml` | Pull requests | `moon ci :check`, `moon ci :compile`, `moon ci :deadcode`, and `moon ci :build --downstream none` |
 | `test.yaml` | Pull requests | Tests on a Node 22/24/25 matrix |
 | `analysis.yaml` | PRs, pushes to `main` | Coverage and SonarCloud analysis for affected publishable packages |
 | `publish.yaml` | Pushes to `main` | Release PRs and npm publishing |
