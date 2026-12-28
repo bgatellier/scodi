@@ -15,7 +15,7 @@ FROM node:22-slim
 # image instead of being installed from the npm registry. The pnpm image does
 # not bundle Node.js, so the base image keeps providing it.
 # https://pnpm.io/docker#adding-pnpm-to-your-own-image
-COPY --from=ghcr.io/pnpm/pnpm:12.30.1 /opt/pnpm /opt/pnpm
+COPY --from=ghcr.io/pnpm/pnpm:12.31.0 /opt/pnpm /opt/pnpm
 RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 # Registry the @scodi packages are installed from.
