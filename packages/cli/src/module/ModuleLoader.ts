@@ -83,6 +83,9 @@ export async function loadFiles(
  *    by each module from ENV_VALIDATION_SCHEMA_NAME
  */
 export async function checkEnv(modulesPaths: string[]): Promise<void> {
+	// local to the call: validation errors must not leak into the next call
+	const errors: ErrorObject[] = [];
+
 	modulesPaths.forEach((modulePath, _index) => {
 		const defaultValuesPath = modulePath + ENV_DEFAULT_VALUES_NAME;
 		if (existsSync(defaultValuesPath)) {
