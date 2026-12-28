@@ -64,14 +64,14 @@ To do so, _Scodi_ is divided in 3 types of packages.
 | Analysis | Analyzes URLs using third-party services | using _GreenIT Analysis_ |
 | Listener | Do things with the results of the analysis | store them into a _MySQL_ database |
 
-**The minimum setup you need to run _Scodi_, is to have the _Scodi CLI_ _runner_ module and a single _analysis_ module.**
+**The minimum setup you need to run _Scodi_, is to have the _Scodi CLI_ _runner_ package and a single _analysis_ package.**
 
 ## Package list
 
 | Name | Type | Purpose |
 | ------ | ------ | ------ |
 | [Scodi API](./packages/api/) | Runner | Exposes an HTTP API that starts an analysis when it is requested |
-| [Scodi CLI](./packages/cli/) | Runner | Control the other modules via a CLI |
+| [Scodi CLI](./packages/cli/) | Runner | Control the other packages via a CLI |
 | [Scodi GreenIT](./packages/greenit/) | Analysis | Analyzes URLs with [GreenIT Analysis](https://chrome.google.com/webstore/detail/greenit-analysis/mofbfhffeklkbebfclfaiifefjflcpad?hl=en) |
 | [Scodi Lighthouse](./packages/lighthouse/) | Analysis | Analyzes URLs with [Google Lighthouse](https://developers.google.com/web/tools/lighthouse) |
 | [Scodi Observatory](./packages/observatory/) | Analysis | Analyzes URLs with [Mozilla Observatory](https://observatory.mozilla.org/) |

@@ -1,6 +1,6 @@
 # Description
 
-_Scodi SSL Labs Server_ is an _analysis_ module of _Scodi_, which analyses URLs with _[Qualys SSL Labs server](https://www.ssllabs.com/ssltest/index.html)_.
+_Scodi SSL Labs Server_ is an _analysis_ package of _Scodi_, which analyses URLs with _[Qualys SSL Labs server](https://www.ssllabs.com/ssltest/index.html)_.
 
 Read more about [the purpose, design and general installation of _Scodi_](https://github.com/bgatellier/scodi#readme).
 

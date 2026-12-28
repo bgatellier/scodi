@@ -1,12 +1,12 @@
-# Create a new module
+# Create a new package
 
-1. Choose a name for your module.
+1. Choose a name for your package.
 
-   If your module uses a third-party service (like _Google Lighthouse_ or _MySQL_), you may want to use this name so that other users can quickly identify what the module does.
+   If your package uses a third-party service (like _Google Lighthouse_ or _MySQL_), you may want to use this name so that other users can quickly identify what the package does.
 
-   For the rest of this guide, we will use the fictive third-party service _Beat_, so our module name will be `Beat`.
+   For the rest of this guide, we will use the fictive third-party service _Beat_, so our package name will be `Beat`.
 
-2. Run `moon generate package` and answer the prompts. Besides the package name, select the module type:
+2. Run `moon generate package` and answer the prompts. Besides the package name, select the package type:
 
    | Type | Role | Interface to implement |
    |------|------|------------------------|
@@ -22,9 +22,9 @@
    - `license`
    - `contributors`
 
-   Review the `scodi` metadata as well: `id`, `name`, `type`, and `service.name` identify the module to the CLI.
+   Review the `scodi` metadata as well: `id`, `name`, `type`, and `service.name` identify the package to the CLI.
 
-4. Declare the environment variables required by the module in `src/envSchema.ts`. The file must export a valibot schema named `envSchema`; the CLI loads its compiled version from `lib/envSchema.js` and validates the process environment against it. Use the `SCODI_` prefix for variable names.
+4. Declare the environment variables required by the package in `src/envSchema.ts`. The file must export a valibot schema named `envSchema`; the CLI loads its compiled version from `lib/envSchema.js` and validates the process environment against it. Use the `SCODI_` prefix for variable names.
 
    ```ts
    export const envSchema = v.object({
@@ -32,11 +32,11 @@
    });
    ```
 
-   An optional `.env.default` file can provide default values before validation. Delete `src/envSchema.ts` if the module requires no environment variable.
+   An optional `.env.default` file can provide default values before validation. Delete `src/envSchema.ts` if the package requires no environment variable.
 
 5. Run `moon sync projects` to register the package and update the TypeScript project references, then run `pnpm install` to link its workspace dependencies and update `pnpm-lock.yaml`.
 
-6. Make sure everything is fine by building the module and running the _lint_ and _test_ steps:
+6. Make sure everything is fine by building the package and running the _lint_ and _test_ steps:
    1. `moon run beat:build`
    2. `moon run beat:check`
    3. `moon run beat:test`

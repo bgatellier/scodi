@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
-# Distributes the Scodi CLI and its modules as a Docker image.
+# Distributes the Scodi CLI and its packages as a Docker image.
 #
-# The Scodi CLI discovers its modules from the dependencies of the package.json
+# The Scodi CLI discovers its packages from the dependencies of the package.json
 # located in its current working directory. This image therefore generates a
-# host package.json declaring the CLI and the selected modules, then installs
+# host package.json declaring the CLI and the selected packages, then installs
 # them from a registry.
 
 FROM node:22-slim
@@ -25,10 +25,10 @@ ARG REGISTRY=https://registry.npmjs.org
 # Version or dist-tag of the @scodi packages to install.
 ARG VERSION=latest
 
-# Space-separated ids of the modules to embed, mapped to @scodi/<id> packages.
+# Space-separated ids of the packages to embed, mapped to @scodi/<id> packages.
 ARG MODULES="api greenit lighthouse mysql observatory ssllabs-server"
 
-# Chrome for Testing and its system dependencies, required by the modules
+# Chrome for Testing and its system dependencies, required by the packages
 # embedding a browser (greenit, lighthouse). Installed with puppeteer's own
 # CLI, which reads the dependency list shipped inside Chrome for Testing
 # (deb.deps) and installs it with apt-get satisfy: that list is maintained by
@@ -37,8 +37,8 @@ ARG MODULES="api greenit lighthouse mysql observatory ssllabs-server"
 # runs before USER node and before the index is cleaned.
 #
 # PUPPETEER_VERSION must match the full "puppeteer" package resolved when
-# installing the modules (24.43.1, transitively required by
-# greenit-analysis-cli through ^24.9.0). The modules resolve the browser path
+# installing the packages (24.43.1, transitively required by
+# greenit-analysis-cli through ^24.9.0). The packages resolve the browser path
 # at runtime with require('puppeteer').executablePath(), which derives it from
 # that version, and the puppeteer postinstall skips its Chrome download when
 # the same build is already present in PUPPETEER_CACHE_DIR. A mismatch is not
@@ -73,7 +73,7 @@ WORKDIR /usr/scodis
 RUN chown node:node /usr/scodis
 USER node
 
-# Generate the host package.json declaring the CLI and the selected modules,
+# Generate the host package.json declaring the CLI and the selected packages,
 # without installing anything yet: no lifecycle script runs at this stage.
 RUN set -- "@scodi/cli@$VERSION"; \
     for id in $MODULES; do set -- "$@" "@scodi/$id@$VERSION"; done; \
@@ -97,7 +97,7 @@ RUN printf 'allowBuilds:\n  puppeteer: true\n  "greenit-analysis-cli@git+https:/
 
 # Resolve and install the packages from the registry at build time.
 # PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD keeps the puppeteer postinstall
-# from downloading chrome-headless-shell (~260MB): the modules resolve the
+# from downloading chrome-headless-shell (~260MB): the packages resolve the
 # browser path with require('puppeteer').executablePath(), which returns the
 # default browser (full Chrome), already installed above.
 RUN PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD=true pnpm install --registry="$REGISTRY" --prod

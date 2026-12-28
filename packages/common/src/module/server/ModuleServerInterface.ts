@@ -10,7 +10,7 @@ import type {
 import type { ModuleAnalysisInterface } from "../analysis/ModuleAnalysisInterface.js";
 
 /**
- * Define a Server module.
+ * Define a server package.
  */
 export interface ModuleServerInterface extends Module {
 	createServer: (
@@ -27,7 +27,7 @@ export interface ModuleServerInterface extends Module {
 export type ModuleServer = new () => ModuleServerInterface;
 
 /**
- * Checks if a module is a Server one.
+ * Checks if a package is a server one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
 export function isModuleServer(

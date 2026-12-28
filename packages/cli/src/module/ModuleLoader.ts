@@ -24,8 +24,8 @@ const ENV_DEFAULT_VALUES_NAME = ".env.default";
 const ENV_VALIDATION_SCHEMA_NAME = "lib/envSchema.js";
 
 /**
- * Load the installed modules metadata:
- * 1. get the absolute paths of the installed Scodi modules
+ * Load the installed package metadata:
+ * 1. get the absolute paths of the installed Scodi packages
  * 2. loads the package.json file
  */
 export async function loadModulesMetadata(
@@ -78,7 +78,7 @@ export async function loadFiles(
  * Check the environment variables:
  * 1. set default values
  * 2. validate the variables against the valibot schema exported as `envSchema`
- *    by each module from ENV_VALIDATION_SCHEMA_NAME
+ *    by each package from ENV_VALIDATION_SCHEMA_NAME
  */
 export async function checkEnv(modulesPaths: string[]): Promise<void> {
 	modulesPaths.forEach((modulePath, _index) => {
@@ -155,7 +155,7 @@ export async function initializeModules<M extends Module>(
 }
 
 /**
- * Retrieve the paths of @scodi/* modules, except -cli and -common.
+ * Retrieve the paths of @scodi/* packages, except -cli and -common.
  * Paths are guessed according to the content of the package.json.
  */
 async function getPaths(cwd: string): Promise<string[]> {

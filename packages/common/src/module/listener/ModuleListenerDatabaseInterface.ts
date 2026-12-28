@@ -2,7 +2,7 @@ import type { Module } from "../Module.js";
 import type { ModuleListenerInterface } from "./ModuleListenerInterface.js";
 
 /**
- * Define a database Listener module.
+ * Define a database listener package.
  */
 export interface ModuleListenerDatabaseInterface
 	extends ModuleListenerInterface {
@@ -17,7 +17,7 @@ export interface ModuleListenerDatabaseInterface
 export type ModuleListenerDatabase = new () => ModuleListenerDatabaseInterface;
 
 /**
- * Checks if a module is a Listener one.
+ * Checks if a package is a database listener one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
 export function isModuleListenerDatabase(

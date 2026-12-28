@@ -68,7 +68,7 @@ function prepareOptionsForValidation(
 }
 
 /**
- * Create a command dedicated to the given analysis module
+ * Create a command dedicated to the given analysis package
  */
 export const createAnalysisSubcommand = <C extends Config>(
 	cli: CAC,
@@ -130,7 +130,7 @@ export const createAnalysisSubcommand = <C extends Config>(
  * Callback function called once the CLI command has been executed (the user hit "enter").
  * @param config
  * @param threshold
- * @param listenerModulesMetadataMap Filtered map of listener modules metadata and their file path
+ * @param listenerModulesMetadataMap Filtered map of listener package metadata and their file path
  */
 export function createAnalysisSubcommandCallback(
 	packageJsonModule: PackageJsonModule,

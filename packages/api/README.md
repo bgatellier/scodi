@@ -1,14 +1,14 @@
 # Description
 
-_Scodi API_ is a _runner_ module of _Scodi_, which exposes an HTTP API that starts an analysis when it is requested.
+_Scodi API_ is a _runner_ package of _Scodi_, which exposes an HTTP API that starts an analysis when it is requested.
 
-Note that you must install an _analysis_ module too, to have a minimum viable installation of _Scodi_.
+Note that you must install an _analysis_ package too, to have a minimum viable installation of _Scodi_.
 
 Read more about [the description and design of _Scodi_](https://github.com/bgatellier/scodi#readme).
 
 # Usage
 
-1. Install the package and an _analysis_ module, for example _[Scodi GreenIT](https://www.npmjs.com/package/@scodi/greenit)_
+1. Install the package and an _analysis_ package, for example _[Scodi GreenIT](https://www.npmjs.com/package/@scodi/greenit)_
 
     ```bash
     npm install @scodi/api @scodi/greenit
@@ -42,4 +42,4 @@ Read more about [the description and design of _Scodi_](https://github.com/bgate
     }
     ```
 
-    The analysis configuration set with the request's body follows the JSON format, and depends of the analysis module; read their README.
+    The analysis configuration set with the request's body follows the JSON format, and depends of the analysis package; read their README.

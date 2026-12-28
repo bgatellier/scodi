@@ -1,10 +1,10 @@
 # Scodi Docker
 
-Docker image distributing the Scodi CLI and its modules, built with [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/docker).
+Docker image distributing the Scodi CLI and its packages, built with [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/docker).
 
-The Scodi CLI discovers its modules from the dependencies of the `package.json`
+The Scodi CLI discovers its packages from the dependencies of the `package.json`
 located in its working directory. The image build therefore generates a host
-`package.json` declaring `@scodi/cli` and the selected modules, then installs
+`package.json` declaring `@scodi/cli` and the selected packages, then installs
 them from a registry.
 
 ## Build
@@ -28,7 +28,7 @@ moon run scodi:build-production
 Build arguments are passed to `docker build` after `--`:
 
 ```sh
-# Select the embedded modules
+# Select the embedded packages
 moon run scodi:build-production -- --build-arg MODULES="greenit lighthouse"
 ```
 
@@ -36,7 +36,7 @@ moon run scodi:build-production -- --build-arg MODULES="greenit lighthouse"
 | ---------- | ---------------------------------------------------- | ------------------------------------------------ |
 | `REGISTRY` | `https://registry.npmjs.org`                         | Registry the `@scodi/*` packages are installed from |
 | `VERSION`  | `latest`                                             | Version or dist-tag of the `@scodi/*` packages   |
-| `MODULES`  | `api greenit lighthouse mysql observatory ssllabs-server` | Space-separated module ids, mapped to `@scodi/<id>` |
+| `MODULES`  | `api greenit lighthouse mysql observatory ssllabs-server` | Space-separated package ids, mapped to `@scodi/<id>` |
 
 ## Run
 
@@ -44,7 +44,7 @@ moon run scodi:build-production -- --build-arg MODULES="greenit lighthouse"
 docker run --rm scodi --help
 ```
 
-Each embedded analysis module exposes a subcommand taking a JSON configuration
+Each embedded analysis package exposes a subcommand taking a JSON configuration
 file, and the runtime configuration is read from a `.env` file in the working
 directory (`/usr/scodis`). Mount them as volumes:
 
@@ -59,7 +59,7 @@ docker run --rm \
 
 The e2e loop runs a real analysis with the image built from the workspace
 packages (see `scodi:build` above). A MySQL database is provided for the
-`@scodi/mysql` listener module.
+`@scodi/mysql` listener package.
 
 ```sh
 # 1. Build the image from the workspace packages

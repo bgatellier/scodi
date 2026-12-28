@@ -48,7 +48,7 @@ function prepareOptionsForValidation(
 }
 
 /**
- * Create a command dedicated to the given server module
+ * Create a command dedicated to the given server package
  */
 export const createServerSubcommand = (
 	cli: CAC,
@@ -87,7 +87,7 @@ export const createServerSubcommand = (
  * Callback function called once the CLI command has been executed (the user hit "enter").
  * @param config
  * @param threshold
- * @param listenerModulesMetadataMap Filtered map of listener modules metadata and their file path
+ * @param listenerModulesMetadataMap Filtered map of listener package metadata and their file path
  */
 export function createServerSubcommandCallback(
 	packageJsonModule: PackageJsonModule,

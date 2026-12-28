@@ -1,8 +1,8 @@
 # Scodi MySQL
 
-_Scodi MySQL_ is a _listener_ module of _Scodi_, which reacts to the end of an analysis and stores the results of an analysis in a MySQL database.
+_Scodi MySQL_ is a _listener_ package of _Scodi_, which reacts to the end of an analysis and stores the results of an analysis in a MySQL database.
 
-Note that you must install an _analysis_ module too, to have a minimum viable installation of _Scodi_.
+Note that you must install an _analysis_ package too, to have a minimum viable installation of _Scodi_.
 
 Read more about [the description and design of _Scodi_](https://github.com/bgatellier/scodi#readme).
 
@@ -10,7 +10,7 @@ Read more about [the description and design of _Scodi_](https://github.com/bgate
 
 ## Standalone
 
-1. Install the package and an _analysis_ module, for example _[Scodi GreenIT](https://www.npmjs.com/package/@scodi/greenit)_
+1. Install the package and an _analysis_ package, for example _[Scodi GreenIT](https://www.npmjs.com/package/@scodi/greenit)_
 
     ```bash
     npm install @scodi/greenit @scodi/mysql

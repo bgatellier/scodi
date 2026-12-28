@@ -2,7 +2,7 @@
 title: 'Scodi package'
 
 # REQUIRED: Description of what the template is for and other relevant information.
-description: 'Create a Scodi module package.'
+description: 'Create a Scodi package.'
 
 destination: packages/[name | slugify]
 

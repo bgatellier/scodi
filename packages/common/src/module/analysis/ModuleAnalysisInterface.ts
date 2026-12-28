@@ -3,7 +3,7 @@ import type { Result } from "../../report/Result.js";
 import type { Config } from "../config/Config.js";
 
 /**
- * Define an Analysis module.
+ * Define an analysis package.
  */
 export interface ModuleAnalysisInterface<
 	C extends Config,
@@ -22,7 +22,7 @@ export type ModuleAnalysis<
 > = new () => ModuleAnalysisInterface<C, R>;
 
 /**
- * Checks if a module is an Analysis one.
+ * Checks if a package is an analysis one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
 export function isModuleAnalysis<

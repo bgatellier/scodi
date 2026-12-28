@@ -24,8 +24,8 @@ function createCli(): CAC {
 }
 
 /**
- * 1. Load every modules referenced in package.json.
- * 2. Create the CLI commands: one CLI command per analysis and server module.
+ * 1. Load every package referenced in package.json.
+ * 2. Create the CLI commands: one CLI command per analysis and server package.
  *
  * @param args The raw CLI arguments, defaults to process.argv. They can be
  * injected to test the CLI without spawning a process.

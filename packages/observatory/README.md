@@ -1,6 +1,6 @@
 # Description
 
-_Scodi Observatory_ is an _analysis_ module of _Scodi_, which analyses URLs with _[MDN HTTP Observatory](https://developer.mozilla.org/en-US/observatory)_.
+_Scodi Observatory_ is an _analysis_ package of _Scodi_, which analyses URLs with _[MDN HTTP Observatory](https://developer.mozilla.org/en-US/observatory)_.
 
 Read more about [the description and design of _Scodi_](https://github.com/bgatellier/scodi#readme).
 
