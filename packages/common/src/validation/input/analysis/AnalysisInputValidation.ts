@@ -27,7 +27,6 @@ export function getAnalysisValidationSchema(
 			log: logSchema,
 		},
 		allOf: [
-			// make the listener options mutually exclusive
 			{
 				not: {
 					type: "object",
@@ -39,7 +38,6 @@ export function getAnalysisValidationSchema(
 		],
 		required: ["config"],
 		additionalProperties: false,
-		// customize error messages with ajv-errors
 		errorMessage: {
 			properties: {
 				config: "config must be an object with at least 1 property",
@@ -56,12 +54,6 @@ export function getAnalysisValidationSchema(
 	};
 }
 
-/**
- * Validate that the analysis options are correct.
- * Throws InputError if not.
- *
- * @throws {InputError}
- */
 export function validateAnalysisInput(
 	data: unknown,
 	listenerModulesIds: ModuleMetadata["id"][] = [],

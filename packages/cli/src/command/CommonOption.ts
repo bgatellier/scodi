@@ -4,9 +4,9 @@ import type { Command } from "cac";
  * Definition of a CLI option, ready to be registered on a cac Command
  * with addOption().
  *
- * cac does not support custom value parsers (like commander's
- * argParser): the raw values are parsed later, in the command action,
- * by the dedicated parse functions of each option module.
+ * cac does not support custom value parsers: the raw values are parsed
+ * later, in the command action, by the dedicated parse functions of each
+ * option module.
  */
 export interface CliOptionDefinition {
 	rawName: string;

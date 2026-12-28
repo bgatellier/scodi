@@ -33,9 +33,6 @@ export async function requestResult(
 	config: GreenITConfig,
 	log: Log,
 ): Promise<GreenITReport["result"]> {
-	// Resolve the greenit-analysis-cli directory with createRequire: a path
-	// relative to the current module would not point to the dependency once
-	// the package is published and installed from a registry.
 	const executablePath = getPuppeteerBrowserExecutablePath(
 		dirname(
 			createRequire(import.meta.url).resolve(
@@ -49,7 +46,6 @@ export async function requestResult(
 
 	const browser = await puppeteer.launch({
 		executablePath: executablePath,
-		// https://www.howtogeek.com/devops/how-to-run-puppeteer-and-headless-chrome-in-a-docker-container/#using-puppeteer-in-docker
 		args: [
 			"--disable-gpu",
 			"--disable-dev-shm-usage",
@@ -59,8 +55,6 @@ export async function requestResult(
 		defaultViewport: null,
 	});
 
-	// As the createJsonReports use console.* functions to display progress info and errors and do not send back these information,
-	// so we need to disable the console.* functions during this operation to handle the output ourselves.
 	const consoleLog = console.log;
 	const consoleError = console.error;
 
@@ -112,12 +106,6 @@ export async function requestResult(
 			);
 		}
 
-		// The CLI formats the report date with the analysis language
-		// (toLocaleDateString/toLocaleTimeString): "09/02/2023 23:32:57" in
-		// fr, "6/2/2025 6:25:48 AM" in en. new Date() misparses these strings
-		// (month and day are swapped in fr, Invalid Date when the day is above
-		// 12), so the date is parsed with the same language and normalized to
-		// an ISO timestamp that every consumer can read unambiguously.
 		const date = parseGreenITDate(result.output.date, options.language);
 		if (date === null) {
 			throw new GreenITError(

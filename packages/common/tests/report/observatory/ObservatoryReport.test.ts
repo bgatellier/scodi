@@ -61,8 +61,6 @@ describe("ObservatoryReport", () => {
 	});
 
 	it("displayGrade appends /100 when the grade is the normalized grade", () => {
-		// The Observatory scan schema only allows letter grades, so a numeric
-		// grade cannot come from a validated scan: cast it to reach this branch.
 		const report = createReport(
 			createResult("50" as unknown as ObservatoryScanGrade, 50),
 		);

@@ -33,10 +33,7 @@ type ServerSubcommandCallback = (
 ) => Promise<void>;
 
 /**
- * Transform the raw options parsed by cac into the input expected by
- * validateServerInput(). The option values are parsed here because
- * cac does not support custom value parsers.
- * Undefined values are kept as-is so that the validation reports them.
+ * Transform the raw options into the input expected by validateServerInput().
  */
 function prepareOptionsForValidation(
 	options: RawServerOptions,
@@ -103,12 +100,8 @@ export function createServerSubcommandCallback(
 		port: number,
 		cors: FastifyCorsOptions | undefined,
 	) => {
-		// load environment variables for the server module
-		// load environment variables for the analysis modules:
-		// do it once at startup instead at each route call
 		await checkEnv([modulePath, ...analysisModulesMetadataMap.keys()]);
 
-		// initialize the server, analysis and listeners modules
 		const analysisModules = await initializeModules<
 			ModuleAnalysisInterface<Config, GenericReport<Result>>
 		>(analysisModulesMetadataMap, log);

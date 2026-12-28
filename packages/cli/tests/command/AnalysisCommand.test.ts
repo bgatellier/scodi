@@ -29,8 +29,6 @@ vi.mock("../../src/module/ModuleOrchestrator.js", () => ({
 	startAnalysis: vi.fn(),
 }));
 
-// Single casts (not "as unknown as"): Mock<T> extends T, so the cast is safe.
-// The explicit type parameters document the expected call signatures.
 const checkEnvMock = checkEnv as Mock<(paths: string[]) => Promise<void>>;
 const initializeModulesMock = initializeModules as Mock<
 	(map: Map<string, PackageJsonModule>, log: Log) => Promise<unknown[]>
@@ -121,9 +119,7 @@ it("Create an analysis command", () => {
 
 	expect(cli.commands).toHaveLength(1);
 	expect(cli.matchedCommand?.name).toBe("analysis");
-	// cac applies the default value of the log option
 	expect(cli.options.log).toBe("normal");
-	// the config value is kept raw: it is parsed in the command action
 	expect(cli.options.config).toBe(optionConfigInline);
 });
 
@@ -142,7 +138,6 @@ it("Create an analysis command with the threshold option", () => {
 	expect(cli.matchedCommand?.name).toBe("analysis");
 	expect(cli.options.log).toBe("normal");
 	expect(cli.options.config).toBe(optionConfigInline);
-	// cac converts numeric-looking values to numbers while parsing
 	expect(cli.options.threshold).toBe(83);
 });
 
@@ -405,31 +400,26 @@ describe("createAnalysisSubcommandCallback", () => {
 		);
 		await callback("verbose", { url: "https://www.ipcc.ch" }, 83, listenerMap);
 
-		// environment is checked for all modules
 		expect(checkEnvMock).toHaveBeenCalledWith([
 			modulePath,
 			"path/to/listener1",
 			"path/to/listener2",
 		]);
 
-		// analysis module and listener modules are initialized
 		expect(initializeModulesMock).toHaveBeenCalledWith(
 			new Map([[modulePath, packageJsonModule]]),
 			"verbose",
 		);
 		expect(initializeModulesMock).toHaveBeenCalledWith(listenerMap, "verbose");
 
-		// no listener module is a database listener, so no migration
 		expect(migrateListenerDatabaseMock).not.toHaveBeenCalled();
 
-		// analysis is started with the config and threshold
 		expect(startAnalysisMock).toHaveBeenCalledWith(
 			analysisModuleInstance,
 			{ url: "https://www.ipcc.ch" },
 			83,
 		);
 
-		// all listener modules are notified with the report
 		expect(notifyListenerModulesMock).toHaveBeenCalledWith(
 			listenerModuleInstances,
 			report,
@@ -463,19 +453,16 @@ describe("createAnalysisSubcommandCallback", () => {
 			listenerMap,
 		);
 
-		// only the database listener is migrated
 		expect(migrateListenerDatabaseMock).toHaveBeenCalledWith([
 			databaseListener,
 		]);
 
-		// analysis runs without a threshold
 		expect(startAnalysisMock).toHaveBeenCalledWith(
 			analysisModuleInstance,
 			{ url: "https://www.ipcc.ch" },
 			undefined,
 		);
 
-		// every listener module is notified, not only the database ones
 		expect(notifyListenerModulesMock).toHaveBeenCalledWith(
 			[plainListener, databaseListener],
 			report,

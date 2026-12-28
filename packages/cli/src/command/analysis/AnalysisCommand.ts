@@ -41,10 +41,7 @@ type AnalysisSubcommandCallback = <C extends Config>(
 ) => Promise<void>;
 
 /**
- * Transform the raw options parsed by cac into the input expected by
- * validateAnalysisInput(). The option values are parsed here because
- * cac does not support custom value parsers.
- * Undefined values are kept as-is so that the validation reports them.
+ * Transform the raw options into the input expected by validateAnalysisInput().
  */
 function prepareOptionsForValidation(
 	options: RawAnalysisOptions,
@@ -101,9 +98,6 @@ export const createAnalysisSubcommand = <C extends Config>(
 			const { config, threshold, except_listeners, only_listeners, log } =
 				validateAnalysisInput(unvalidatedInputs, listenerModulesIds);
 
-			// reduce the listener modules that will be triggered at the end of the analysis
-			// if the --except-listeners or --only-listeners options are used.
-			// the options are mutually exclusive (see the validation above), that why there is an if/else.
 			if (except_listeners !== undefined) {
 				listenerModulesMetadataMap.forEach((metadata, modulePath, m) => {
 					if (except_listeners.includes(metadata.scodi.id)) {
@@ -150,7 +144,6 @@ export function createAnalysisSubcommandCallback(
 	) => {
 		await checkEnv([modulePath, ...listenerModulesMetadataMap.keys()]);
 
-		// initialize the modules
 		const analysisModules = await initializeModules<
 			ModuleAnalysisInterface<Config, GenericReport<Result>>
 		>(new Map([[modulePath, packageJsonModule]]), log);
@@ -159,7 +152,6 @@ export function createAnalysisSubcommandCallback(
 			log,
 		);
 
-		// run database migrations for listener database modules
 		const listenerDatabaseModules = listenerModules.filter(
 			(listenerModule): listenerModule is ModuleListenerDatabaseInterface =>
 				isModuleListenerDatabase(listenerModule),
@@ -170,7 +162,6 @@ export function createAnalysisSubcommandCallback(
 
 		const report = await startAnalysis(analysisModules[0], config, threshold);
 
-		// notify the listener modules
 		await notifyListenerModules(listenerModules, report);
 	};
 }

@@ -55,8 +55,6 @@ describe("parseConfigOption", () => {
 	});
 
 	it("rethrows the error when reading the file fails with a non-ENOENT error", () => {
-		// reading a directory fails with EISDIR, which is neither an ENOENT
-		// ErrnoException nor a SyntaxError: the error is rethrown as-is
 		const dir = createTempDir("scodi-config-option-", false);
 
 		let caught: unknown;

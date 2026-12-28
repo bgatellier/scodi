@@ -24,7 +24,6 @@ export class Client {
 			`${this.#apiUrl}scan?host=${config.host}`,
 		);
 
-		// Observatory API is unconventional, and does not take advantage of http verbs :/
 		const scanError = v.safeParse(ScanErrorSchema, body);
 		if (scanError.success) {
 			throw new ObservatoryError(scanError.output.error, {

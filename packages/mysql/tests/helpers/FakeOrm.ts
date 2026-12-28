@@ -10,10 +10,6 @@ import type { MySqlDriver, SqlEntityManager } from "@mikro-orm/mysql";
 import type { ReportEntity, Result, ServiceEntity } from "@scodi/common";
 import { vi } from "vitest";
 
-/**
- * Fake of the MikroORM instance returned by MikroORM.init(), asserted to the
- * MikroORM types so unit tests never open a database connection.
- */
 export const findOneMock = vi.fn(
 	(
 		_schema: EntitySchema<ServiceEntity>,
@@ -68,8 +64,6 @@ export function resetFakeOrm(): void {
 		m.mockReset();
 	}
 
-	// restore the default behavior of every mock: mockReset() also drops
-	// implementations, so each mock must get its default back
 	initMock.mockImplementation(() => Promise.resolve(fakeOrm));
 	forkMock.mockImplementation(() => fakeEm);
 	findOneMock.mockImplementation(() => Promise.resolve(null));

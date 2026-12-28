@@ -16,8 +16,6 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { createNotifyListenerModulesHandler } from "./notification/NotifyListenerModules.js";
 import { createRouteHandler } from "./router/RouteHandler.js";
 
-// using declaration merging, add your plugin props to the appropriate fastify interfaces
-// if prop type is defined here, the value will be typechecked when you call decorate{,Request,Reply}
 declare module "fastify" {
 	interface FastifyRequest {
 		report: GenericReport<Result>;
@@ -42,19 +40,15 @@ export class ApiModule extends Module implements ModuleServerInterface {
 		listenerModules: ModuleListenerInterface[],
 		corsOptions?: FastifyCorsOptions,
 	): Promise<FastifyInstance> {
-		// plugins registration
 		await this.#fastify.register(cors, corsOptions ?? {});
 
-		// decorator registration
 		this.#fastify.decorateRequest("report");
 
-		// hooks registration
 		this.#fastify.addHook(
 			"onResponse",
 			createNotifyListenerModulesHandler(listenerModules),
 		);
 
-		// route registration
 		this.#registerRoutes(analysisModules, listenerModules);
 
 		return this.#fastify;

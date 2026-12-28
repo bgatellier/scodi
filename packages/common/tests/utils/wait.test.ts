@@ -13,7 +13,6 @@ describe("wait", () => {
 	it("resolves after the given duration", async () => {
 		const promise = wait(30);
 
-		// the promise should not be resolved yet
 		let resolved = false;
 		promise.then(() => {
 			resolved = true;

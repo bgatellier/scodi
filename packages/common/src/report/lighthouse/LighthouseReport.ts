@@ -13,12 +13,6 @@ const compute = (
 	return normalize(avgScore, fractionDigits);
 };
 
-/**
- * Calculate the average score for every categories
- * @param categories LH report categories
- *
- * @returns Average score (between 0 and 1) accross all category
- */
 function computeCategories(
 	categories: Record<string, Result.Category>,
 ): number {
@@ -41,10 +35,6 @@ function computeCategories(
 	return sumScores / categoriesName.length;
 }
 
-/**
- *
- * @param avgScore Score between 0 and 1
- */
 function normalize(avgScore: number, fractionDigits?: number): number {
 	return Number.parseFloat((100 * avgScore).toFixed(fractionDigits));
 }

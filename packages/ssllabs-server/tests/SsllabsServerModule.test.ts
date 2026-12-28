@@ -49,7 +49,6 @@ describe("SsllabsServerModule", () => {
 
 	beforeEach(() => {
 		fetchSpy.mockReset();
-		// Fail loudly if a test requests the API more times than expected
 		fetchSpy.mockRejectedValue(new Error("No mock API response queued"));
 		waitSpy.mockClear();
 	});
@@ -61,9 +60,6 @@ describe("SsllabsServerModule", () => {
 	const createModule = (): SsllabsServerModule =>
 		new SsllabsServerModule(MODULE_METADATA, "normal");
 
-	// startAnalysis() requests the API a first time to launch the analysis
-	// (this response is discarded), then polls getResult() until the report
-	// is ready. The first queued response is therefore the launch one.
 	const queueApiResponses = (...pollResponses: unknown[]): void => {
 		for (const body of [generateMockResult(MOCK_CONF), ...pollResponses]) {
 			fetchSpy.mockResolvedValueOnce(jsonResponse(body));
@@ -145,8 +141,6 @@ describe("SsllabsServerModule", () => {
 
 		const promise = createModule().startAnalysis(MOCK_CONF);
 
-		// the client rejects the response: the status is not part of the
-		// schema, so the module never sees it
 		await expect(promise).rejects.toThrow(SsllabsServerError);
 		await expect(promise).rejects.toThrow(
 			"Unexpected response from the SSL Labs API",
@@ -154,7 +148,6 @@ describe("SsllabsServerModule", () => {
 	});
 
 	it("throws an error when the maximum number of tries is reached", async () => {
-		// 1 launch request + 100 result polls, all still in progress
 		for (let tryQty = 0; tryQty <= 100; tryQty++) {
 			fetchSpy.mockResolvedValueOnce(
 				jsonResponse(

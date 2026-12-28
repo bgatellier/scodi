@@ -1,8 +1,5 @@
 import { argv } from "node:process";
 import { type CAC, cac } from "cac";
-// Import the package.json to read the CLI version. The build (tsc) mirrors
-// the src/ directory tree in lib/, so this relative path resolves to the
-// package root from both src/ and lib/.
 import ownPackageJson from "../../../package.json" with { type: "json" };
 import { loadModulesMetadata } from "../../module/ModuleLoader.js";
 import {
@@ -15,10 +12,7 @@ import {
 } from "../server/ServerCommand.js";
 
 /**
- * Create the cac instance.
- * Set the CLI version to match the one defined in the package.json file.
- * The default cac version flags ("-v, --version") are kept: the log
- * option uses "-l" since "-v" is taken by the version flag.
+ * Create the cac instance with the CLI version from package.json.
  */
 function createCli(): CAC {
 	const cli = cac("scodi");
@@ -44,7 +38,6 @@ export async function start(cwd: string, args: string[] = argv): Promise<CAC> {
 		serverModulesMetadataMap,
 	] = await loadModulesMetadata(cwd);
 
-	// create and add 1 command for each analysis module
 	analysisModulesMetadataMap.forEach((packageJsonModule, modulePath) => {
 		const callback = createAnalysisSubcommandCallback(
 			packageJsonModule,
@@ -59,7 +52,6 @@ export async function start(cwd: string, args: string[] = argv): Promise<CAC> {
 		);
 	});
 
-	// create and add 1 command for each server module
 	serverModulesMetadataMap.forEach((packageJsonModule, modulePath: string) => {
 		const callback = createServerSubcommandCallback(
 			packageJsonModule,
@@ -71,19 +63,13 @@ export async function start(cwd: string, args: string[] = argv): Promise<CAC> {
 		createServerSubcommand(cli, packageJsonModule.scodi, callback);
 	});
 
-	// run: false, then runMatchedCommand() below: cac does not await the
-	// action promise in parse(), so the action errors would become unhandled
-	// rejections instead of propagating to the caller.
 	cli.parse(args, { run: false });
 
-	// --help is already handled by cac during parse() (the help is
-	// displayed and the matched command is unset)
 	if (cli.options.help === true) {
 		return cli;
 	}
 
 	if (cli.matchedCommand === undefined) {
-		// --version is only handled by cac when no command is matched
 		if (cli.options.version === true) {
 			return cli;
 		}
@@ -92,7 +78,6 @@ export async function start(cwd: string, args: string[] = argv): Promise<CAC> {
 			throw new Error("Invalid command name.");
 		}
 
-		// no command given: display the global help
 		cli.outputHelp();
 
 		return cli;

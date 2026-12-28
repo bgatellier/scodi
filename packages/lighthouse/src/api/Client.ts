@@ -17,9 +17,6 @@ export async function requestResult(
 	conf: LighthouseConfig,
 	log: Log,
 ): Promise<LighthouseReport["result"]> {
-	// Resolve the lighthouse directory with createRequire: a path relative to
-	// the current module would not point to the dependency once the package
-	// is published and installed from a registry.
 	const executablePath = getPuppeteerBrowserExecutablePath(
 		dirname(createRequire(import.meta.url).resolve("lighthouse/package.json")),
 		LighthouseError,
@@ -28,7 +25,6 @@ export async function requestResult(
 
 	const browser = await puppeteer.launch({
 		executablePath: executablePath,
-		// https://www.howtogeek.com/devops/how-to-run-puppeteer-and-headless-chrome-in-a-docker-container/#using-puppeteer-in-docker
 		args: [
 			"--disable-gpu",
 			"--disable-dev-shm-usage",
@@ -53,7 +49,7 @@ export async function requestResult(
 			);
 		}
 
-		return { ...runnerResult.lhr }; // hacky thing to fix weird typing error
+		return { ...runnerResult.lhr };
 	} catch (error) {
 		if (typeof error === "string") {
 			throw new LighthouseError(error);

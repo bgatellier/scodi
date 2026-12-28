@@ -8,10 +8,6 @@ import { ServiceEntitySchema } from "../../src/entities/ServiceEntity.js";
 import type { GenericReport } from "../../src/report/Report.js";
 import type { Result } from "../../src/report/Result.js";
 
-/**
- * Build a complete GenericReport<Result> mock.
- * All required properties are provided so no type assertion is needed.
- */
 const createReport = (resultUrl?: string): GenericReport<Result> => ({
 	analyzedUrl: "https://www.website.test/",
 	date: new Date("2024-08-12T08:20:18.926Z"),

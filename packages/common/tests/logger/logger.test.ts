@@ -16,7 +16,6 @@ describe("logger", () => {
 	});
 
 	it("does not log debug messages at the info level", () => {
-		// pino's level filtering: debug < info, so debug is suppressed
 		expect(logger.isLevelEnabled("debug")).toBe(false);
 		expect(logger.isLevelEnabled("info")).toBe(true);
 		expect(logger.isLevelEnabled("warn")).toBe(true);

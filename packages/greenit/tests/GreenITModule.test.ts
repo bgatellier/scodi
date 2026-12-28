@@ -14,8 +14,6 @@ vi.mock("greenit-analysis-cli/src/cli-core/analysis.js", () => ({
 	createJsonReports: createJsonReportsMock,
 }));
 
-// Redirect only readFileSync to the in-memory fs: other fs functions must keep
-// hitting the real fs (e.g. puppeteer checks the browser binary with existsSync)
 vi.mock("node:fs", async (importOriginal) => {
 	const realFs = await importOriginal<typeof import("node:fs")>();
 	const { fs: memfsFs } = await import("memfs");
@@ -27,7 +25,6 @@ vi.mock("node:fs", async (importOriginal) => {
 
 describe("Run GreenIT analysis", () => {
 	beforeAll(() => {
-		// mock the file system and put on it these 2 mocked reports
 		vol.fromJSON({
 			"./ErrorReport.json": JSON.stringify(ErrorReport),
 			"./SuccessReport.json": JSON.stringify(SuccessReport),
@@ -59,8 +56,6 @@ describe("Run GreenIT analysis", () => {
 		const analysisReport = await module.startAnalysis(Conf);
 
 		expect(analysisReport).toHaveProperty("analyzedUrl", SuccessReport.url);
-		// SuccessReport.date is "09/02/2023 23:32:57", a fr date (DD/MM/YYYY):
-		// the 9th of February 2023, not September 2nd as new Date() would read it
 		expect(analysisReport).toHaveProperty(
 			"date",
 			new Date(2023, 1, 9, 23, 32, 57),

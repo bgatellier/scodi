@@ -14,7 +14,6 @@ function getValidationSchema(): SchemaObject {
 			log: logSchema,
 		},
 		additionalProperties: false,
-		// customize error messages with ajv-errors
 		errorMessage: {
 			properties: {
 				log: "log should be one of: verbose, normal",
@@ -23,12 +22,6 @@ function getValidationSchema(): SchemaObject {
 	};
 }
 
-/**
- * Validate that the server options are correct.
- * Throws InputError if not.
- *
- * @throws {InputError}
- */
 export function validateServerInput(data: unknown): ValidatedServerInput {
 	const schema = getValidationSchema();
 

@@ -10,20 +10,12 @@ const moduleMetadata: ModuleMetadata = {
 	type: "analysis",
 };
 
-/**
- * Real modules implement the interface methods as class methods,
- * i.e. on the prototype, not as own properties.
- */
 class AnalysisModule extends Module {
 	startAnalysis() {
 		return Promise.resolve(null);
 	}
 }
 
-/**
- * Some modules may assign the method as an own property in the constructor
- * (e.g. this.startAnalysis = ...). The type guard must detect both cases.
- */
 class OwnPropertyAnalysisModule extends Module {
 	startAnalysis = () => Promise.resolve(null);
 }

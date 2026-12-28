@@ -27,10 +27,6 @@ vi.mock("ora", () => ({
 	default: oraMock,
 }));
 
-/**
- * Build a complete GenericReport<Result> mock using a class so that
- * grade and normalizedGrade are real getters, matching the interface contract.
- */
 class MockReport implements GenericReport<Result> {
 	analyzedUrl = "https://www.ipcc.ch";
 	date = new Date("2024-01-01T00:00:00.000Z");
@@ -113,14 +109,6 @@ function createServerModule(
 	};
 }
 
-/**
- * Create a minimal FastifyInstance mock with only the methods used by
- * startServer: listen() and log.error().
- *
- * FastifyInstance is an external library type with 70+ properties.
- * A double cast is unavoidable here: the mock intentionally implements
- * only the subset of the interface that startServer touches.
- */
 function createFastifyMock(
 	listenImpl: () => Promise<unknown>,
 ): FastifyInstance {
@@ -194,7 +182,6 @@ describe("startAnalysis", () => {
 		expect(spinnerMock.succeed).toHaveBeenCalledWith(
 			expect.stringContaining("Analysis completed"),
 		);
-		// verify the key information is conveyed, not the exact formatting
 		expect(console.info).toHaveBeenCalledWith(
 			expect.stringContaining("https://www.ipcc.ch"),
 		);
@@ -230,15 +217,12 @@ describe("startAnalysis", () => {
 	});
 
 	it("displays no threshold message when isThresholdReached returns undefined", async () => {
-		// Simulates a real report where no threshold was provided:
-		// the report's isThresholdReached() returns undefined.
 		const report = createReport().setThresholdReached(() => undefined);
 		const module = createAnalysisModule(vi.fn().mockResolvedValue(report));
 
 		await startAnalysis(module, {});
 
 		expect(module.startAnalysis).toHaveBeenCalledWith({}, undefined);
-		// no threshold-related message should appear
 		const calls = vi.mocked(console.info).mock.calls;
 		expect(calls).toHaveLength(1);
 		expect(calls[0][0]).not.toContain("threshold");
@@ -281,7 +265,6 @@ describe("startAnalysis", () => {
 		expect(spinnerMock.fail).toHaveBeenCalledWith(
 			expect.stringContaining("Analysis failed"),
 		);
-		// no reason should be included for non-Error non-string values
 		const failCalls = spinnerMock.fail.mock.calls;
 		expect(failCalls[0][0]).not.toContain("Reason");
 	});

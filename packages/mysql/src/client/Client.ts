@@ -39,8 +39,6 @@ export class MySQLClient {
 
 		await orm.close();
 
-		// the connection is closed: drop the cached instances so the next
-		// save opens a fresh ORM instead of reusing a closed one
 		this.#orm = undefined;
 		this.#em = undefined;
 	}
@@ -57,8 +55,7 @@ export class MySQLClient {
 	}
 
 	/**
-	 * Get or create the ORM: avoid the opening of several DB connection at the same or in a very short interval of time.
-	 * As Scodi is a CLI tool, having the DB connection opened during a single analysis that longs a couple of minutes is acceptable.
+	 * Get or create the ORM instance.
 	 */
 	private async getOrCreateOrm(): Promise<MikroORM<MySqlDriver>> {
 		if (this.#orm === undefined) {
@@ -72,8 +69,7 @@ export class MySQLClient {
 	}
 
 	/**
-	 * Get or create the entity manager
-	 * @link https://mikro-orm.io/docs/identity-map
+	 * Get or create the entity manager.
 	 */
 	private async getOrCreateEntityManager(): Promise<SqlEntityManager> {
 		const orm = await this.getOrCreateOrm();

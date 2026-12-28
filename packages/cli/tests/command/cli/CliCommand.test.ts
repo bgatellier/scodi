@@ -63,7 +63,6 @@ beforeEach(() => {
 		new Map([[serverModulePath, serverModule]]),
 	]);
 
-	// mute the help and version outputs of cac
 	consoleInfoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
 });
 
@@ -80,7 +79,6 @@ describe("start", () => {
 
 		const commandNames = cli.commands.map((command) => command.name);
 		expect(commandNames).toEqual(["lighthouse", "api"]);
-		// listener modules do not get their own subcommand
 		expect(commandNames).not.toContain("mysql");
 	});
 

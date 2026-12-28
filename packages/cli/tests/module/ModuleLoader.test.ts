@@ -16,9 +16,6 @@ import { cleanupTempDirs, createTempDir } from "../helpers.js";
 
 afterEach(cleanupTempDirs);
 
-// Keep the real @scodi/common exports (the fixture modules extend the real
-// Module class, like the real scodi modules do) and mock only the logger:
-// it avoids spawning a pino transport worker and allows asserting the logs.
 vi.mock("@scodi/common", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@scodi/common")>();
 
@@ -32,12 +29,6 @@ vi.mock("@scodi/common", async (importOriginal) => {
 });
 
 describe("checkEnv", () => {
-	/**
-	 * checkEnv loads schemas with a dynamic import(), so test modules must exist
-	 * on disk. They are created inside the OS temp directory and reference
-	 * valibot through its resolved entry point, so the node_modules layout
-	 * does not matter.
-	 */
 	const valibotUrl = import.meta.resolve("valibot");
 
 	const schemaModule = (source: string) =>
@@ -159,16 +150,9 @@ describe("checkEnv", () => {
 			EnvironmentError,
 		);
 
-		// once the environment is fixed, the same call must resolve:
-		// the issues of the previous call must not have been kept
 		vi.stubEnv("SCODI_TEST_STALE", "https://www.ipcc.ch");
 		await expect(checkEnv([modulePath])).resolves.toBeUndefined();
 	});
-
-	// Note: the cache-busting query parameter on the schema import cannot be
-	// tested here: vitest's module runner ignores import query strings and
-	// serves repeat imports from its own cache. The behavior was verified
-	// against plain Node.js, where a rewritten schema is re-imported.
 });
 
 const fixturesModulesDir = fileURLToPath(
@@ -176,9 +160,6 @@ const fixturesModulesDir = fileURLToPath(
 );
 
 function createListenerModulesMap(): Map<string, PackageJsonModule> {
-	// note: the scodi metadata are inlined as object literals because the
-	// PackageJsonModule type expects JsonValue compatible values, and
-	// interfaces (unlike object literal types) have no implicit index signature
 	return new Map<string, PackageJsonModule>([
 		[
 			`${fixturesModulesDir}first/`,
@@ -249,8 +230,6 @@ describe("initializeModules", () => {
 			"normal",
 		);
 
-		// the results are returned in the same order as the map entries,
-		// and are genuine Module instances like the real scodi modules
 		expect(modules).toHaveLength(2);
 		for (const module of modules) {
 			expect(module).toBeInstanceOf(Module);
@@ -278,8 +257,6 @@ describe("initializeModules", () => {
 			"verbose",
 		);
 
-		// ModuleLoader logs the import, and each module constructor logs
-		// its own initialization (as the real scodi modules do)
 		expect(logger.info).toHaveBeenCalledWith(
 			"Importing modules first, second...",
 		);
@@ -321,7 +298,6 @@ describe("loadModulesMetadata", () => {
 				},
 				devDependencies: {
 					"@scodi/mysql": "1.0.0",
-					// duplicate of a dependency: must not be loaded twice
 					"@scodi/lighthouse": "1.0.0",
 				},
 			}),

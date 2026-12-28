@@ -28,8 +28,6 @@ const jsonResponse = (body: unknown): Response =>
 describe("Client", () => {
 	let fetchSpy: Mock<typeof fetch>;
 
-	// parse the requested URL instead of comparing raw strings, so the
-	// assertions do not depend on the query parameter ordering
 	const requestedUrl = (call: number): URL =>
 		new URL(fetchSpy.mock.calls[call][0] as string);
 
@@ -47,7 +45,6 @@ describe("Client", () => {
 
 	beforeEach(() => {
 		fetchSpy.mockReset();
-		// Fail loudly if a test requests the API more times than expected
 		fetchSpy.mockRejectedValue(new Error("No mock API response queued"));
 	});
 
@@ -73,7 +70,6 @@ describe("Client", () => {
 		expect(requestedUrl(0).origin + requestedUrl(0).pathname).toBe(
 			"https://api.ssllabs.com/api/v3/analyze",
 		);
-		// undefined options are omitted from the query string
 		expect(requestedParams(0)).toStrictEqual({
 			host: "www.website.test",
 		});
@@ -139,7 +135,6 @@ describe("Client", () => {
 		queueApiResponses({
 			host: "www.website.test",
 			status: SsllabsServerStatus.READY,
-			// startTime and endpoints are missing
 		});
 
 		const client = new Client();
@@ -149,7 +144,6 @@ describe("Client", () => {
 		await expect(promise).rejects.toThrow(
 			"Unexpected response from the SSL Labs API",
 		);
-		// the validation issues are formatted in the error message
 		await expect(promise).rejects.toThrow("startTime");
 		await expect(promise).rejects.toThrow("endpoints");
 	});
@@ -173,8 +167,6 @@ describe("Client", () => {
 		expect(result).toStrictEqual(READY_RESULT);
 		expect(fetchSpy).toHaveBeenCalledTimes(2);
 		expect(requestedParams(0).startNew).toBe("on");
-		// startNew is removed from the configuration, so the API is not asked
-		// to start a new analysis (the parameter is omitted)
 		expect(requestedParams(1)).toStrictEqual({
 			host: "www.website.test",
 		});
