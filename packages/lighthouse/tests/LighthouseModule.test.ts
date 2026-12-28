@@ -8,7 +8,7 @@ import {
 	Conf,
 	NoRequestedUrlRunnerResult,
 	SuccessRunnerResult,
-} from "./data.js";
+} from "./fixtures/index.js";
 
 const lighthouseMock = vi.hoisted(() =>
 	vi.fn((): Promise<RunnerResult | undefined> => Promise.resolve(undefined)),

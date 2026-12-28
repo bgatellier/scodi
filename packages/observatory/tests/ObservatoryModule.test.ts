@@ -2,7 +2,7 @@ import { type ObservatoryConfig, ObservatoryReport } from "@scodi/common";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "../src/api/Client.js";
 import { ObservatoryModule } from "../src/ObservatoryModule.js";
-import { generateMockResult } from "./data/Result.js";
+import { generateMockResult } from "./fixtures/Result.js";
 
 const MOCK_CONF: ObservatoryConfig = { host: "ipcc.ch" };
 const MOCK_RESULT = generateMockResult(MOCK_CONF);

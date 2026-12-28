@@ -20,7 +20,7 @@ import {
 	generateMockErrorResult,
 	generateMockPendingResult,
 	generateMockResult,
-} from "./data/Result.js";
+} from "./fixtures/Result.js";
 
 const MOCK_CONF: SsllabsServerConfig = { host: "www.website.test" };
 

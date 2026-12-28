@@ -4,7 +4,7 @@ import { vol } from "memfs";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GreenITError } from "../src/error/GreenITError.js";
 import { GreenITModule } from "../src/GreenITModule.js";
-import { Conf, ErrorReport, SuccessReport } from "./data.js";
+import { Conf, ErrorReport, SuccessReport } from "./fixtures/index.js";
 
 const createJsonReportsMock = vi.hoisted(() =>
 	vi.fn<typeof createJsonReports>(),

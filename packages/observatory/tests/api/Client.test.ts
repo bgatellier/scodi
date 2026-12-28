@@ -4,7 +4,7 @@ import { Request } from "@scodi/common";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "../../src/api/Client.js";
 import { ObservatoryError } from "../../src/error/ObservatoryError.js";
-import { generateMockResult } from "../data/Result.js";
+import { generateMockResult } from "../fixtures/Result.js";
 
 const API_URL = "www.observatory.mozilla/api";
 
