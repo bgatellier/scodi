@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      // Generator templates are not part of any package.
+      "ignore": ["templates/**"],
+      // Biome is invoked through moon tasks, which knip cannot see.
+      "ignoreDependencies": ["@biomejs/biome"]
+    },
+    // src/envSchema.ts is loaded at runtime by cli's ModuleLoader (checkEnv)
+    // from lib/envSchema.js, by constructed path -- invisible to static
+    // analysis. Any package may have this file, whether it exists today or
+    // not, so the entry pattern covers it in every package. The pattern also
+    // matches src/index.ts (already an entry via package.json "main"): knip
+    // prints a "no matches" config hint for entry patterns matching no file,
+    // and every package has an index.ts.
+    // Note: knip does not merge workspace keys -- an exact key replaces the
+    // glob -- so the entry is repeated in the exact keys below.
+    "packages/*": {
+      "entry": ["src/{envSchema,index}.ts"]
+    },
+    "packages/cli": {
+      "entry": ["src/{envSchema,index}.ts"],
+      // Fixture modules are loaded dynamically by path in ModuleLoader.test.ts.
+      "ignore": ["tests/fixtures/**"]
+    },
+    "packages/common": {
+      "entry": ["src/{envSchema,index}.ts"],
+      // Used as a pino transport target string in src/logger/logger.ts.
+      "ignoreDependencies": ["pino-pretty"]
+    },
+    "packages/mysql": {
+      "entry": ["src/{envSchema,index}.ts"],
+      // Ad-hoc dev tooling: the mikro-orm CLI reads the "mikro-orm" block in
+      // package.json to scaffold migrations. No script invokes it, so knip
+      // cannot see the usage.
+      "ignoreDependencies": ["@mikro-orm/cli"]
+    },
+    "test": {
+      // End-to-end playground: the @scodi/* packages are exercised through
+      // the JSON configuration files, not through source imports.
+      "ignoreDependencies": ["@scodi/*"]
+    }
+  }
+}
