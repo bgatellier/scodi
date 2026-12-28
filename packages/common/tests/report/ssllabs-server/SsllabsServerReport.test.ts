@@ -94,6 +94,23 @@ describe("SsllabsServerReport", () => {
 		expect(createReport([]).normalizedGrade).toBe(0);
 	});
 
+	it("exposes the constructor arguments through getters", () => {
+		const endpoints = [generateMockEndpoint(SsllabsServerGrade.A)];
+		const report = createReport(endpoints);
+
+		expect(report.analyzedUrl).toBe("www.website.test");
+		expect(report.date).toEqual(new Date("2024-08-12T08:20:18.926Z"));
+		expect(report.result).toStrictEqual(generateMockResult(endpoints));
+		expect(report.resultUrl).toBe(
+			"https://www.ssllabs.com/ssltest/analyze.html?d=www.website.test",
+		);
+		expect(report.service).toStrictEqual({ name: "SSLLabs Server Test" });
+		expect(report.inputs).toStrictEqual({
+			config: { host: "www.website.test" },
+			threshold: undefined,
+		});
+	});
+
 	it("exposes the normalized grade as grade and display grade", () => {
 		const report = createReport([generateMockEndpoint(SsllabsServerGrade.A)]);
 
@@ -114,6 +131,13 @@ describe("SsllabsServerReport", () => {
 			createReport(
 				[generateMockEndpoint(SsllabsServerGrade.A)],
 				80,
+			).isThresholdReached(),
+		).toBe(true);
+		// grade A normalizes to 90: a threshold equal to the grade is reached
+		expect(
+			createReport(
+				[generateMockEndpoint(SsllabsServerGrade.A)],
+				90,
 			).isThresholdReached(),
 		).toBe(true);
 		expect(
