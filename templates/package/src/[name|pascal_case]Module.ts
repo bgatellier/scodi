@@ -4,13 +4,13 @@
 to: src/{{ class_name }}.ts
 ---
 
-import { Module, type ModuleMetadata, logger } from "@scodi/common";
+import { type Log, logger, Module, type ModuleMetadata } from "@scodi/common";
 
 export class {{ class_name }} extends Module {
-	constructor(moduleMetadata: ModuleMetadata, verbose: boolean) {
-		super(moduleMetadata, verbose):
-		
-		if (verbose) {
+	constructor(moduleMetadata: ModuleMetadata, log: Log) {
+		super(moduleMetadata, log);
+
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}

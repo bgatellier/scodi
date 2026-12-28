@@ -1,8 +1,8 @@
 # REQUIRED: Name of the template in a human readable format.
-title: 'Title'
+title: 'Scodi package'
 
 # REQUIRED: Description of what the template is for and other relevant information.
-description: 'Description of the template.'
+description: 'Create a Scodi module package.'
 
 destination: packages/[name | slugify]
 
@@ -14,3 +14,13 @@ variables:
     type: 'string'
     required: true
     order: 1
+  type:
+    prompt: 'Type of package'
+    type: 'enum'
+    values:
+      - value: 'analysis'
+        label: 'Analysis: query a third-party service'
+      - value: 'listener'
+        label: 'Listener: process analysis reports'
+    default: 'analysis'
+    order: 2
