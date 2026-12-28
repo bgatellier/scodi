@@ -90,6 +90,7 @@ export async function checkEnv(modulesPaths: string[]): Promise<void> {
 		}
 	});
 
+	// local to the call: validation issues must not leak into the next call
 	const issues: v.BaseIssue<unknown>[] = [];
 
 	for (const modulePath of modulesPaths) {

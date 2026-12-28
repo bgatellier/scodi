@@ -69,7 +69,7 @@ export async function startAnalysis<
 
 		spinner.fail(`Analysis failed.${reason}`);
 
-		throw new Error(reason);
+		throw error;
 	}
 }
 

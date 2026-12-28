@@ -12,7 +12,7 @@ export function getPuppeteerBrowserExecutablePath<T>(
 	errorClass: Class<T>,
 	verbose: boolean,
 ): string {
-	const { stdout, error } = spawnSync(
+	const { stdout, stderr, status, error } = spawnSync(
 		process.execPath,
 		["-e", "console.log(require('puppeteer').executablePath())"],
 		{
@@ -23,6 +23,14 @@ export function getPuppeteerBrowserExecutablePath<T>(
 
 	if (error) {
 		throw new errorClass(error.message, { cause: error.cause });
+	}
+
+	// a non-zero exit status means the script itself failed
+	// (e.g. the puppeteer dependency cannot be resolved from nodeModulesCwd)
+	if (status !== 0) {
+		throw new errorClass(
+			`Unable to get the puppeteer browser executable path (exit status ${status}): ${stderr.trim()}`,
+		);
 	}
 
 	const executablePath = stdout.trim();
