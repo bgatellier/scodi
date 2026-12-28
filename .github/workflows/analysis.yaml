@@ -19,10 +19,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       # Guess projects that have been changed:
       # - for Pull Requests (github.ref starts with 'refs/pull/'), guess from changed files only
@@ -63,13 +61,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Disabling shallow clones is recommended for improving the relevancy of SonarQube reporting
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       - name: Generate coverage report
         # Use `moon run` (not `moon ci`): the matrix already scopes the projects to analyze,

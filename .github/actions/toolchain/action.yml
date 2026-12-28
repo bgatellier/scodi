@@ -1,0 +1,36 @@
+name: Setup toolchain
+description: >
+  Install the Moon toolchain (Node.js, pnpm, moon), optionally pinning a
+  Node.js version first (node_version input).
+
+inputs:
+  node_version:
+    description: >
+      Node.js version to pin in .prototools and .moon/toolchains.yml before
+      the toolchain is installed (e.g. a test matrix version). Leave empty to
+      keep the versions committed in the repository.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # moon gives .moon/toolchains.yml precedence over .prototools for the
+    # Node.js version used by tasks, so both files must be updated for the
+    # pin to actually switch versions. Must run before the toolchain install.
+    # The guard lives in the script, not in a step `if`: the inputs context
+    # has historically not been evaluated in composite step conditions, which
+    # would silently skip the pin.
+    - name: Set Node.js version
+      shell: bash
+      run: |
+        if [[ -z "${{ inputs.node_version }}" ]]; then
+          exit 0
+        fi
+        sed -Ei 's/(node = ).*/\1"^${{ inputs.node_version }}"/' .prototools
+        sed -Ei "/^node:/,/^pnpm:/ s/(version: ).*/\1'^${{ inputs.node_version }}'/" .moon/toolchains.yml
+
+    - name: Setup Moon toolchain
+      uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+      with:
+        auto-install: true
