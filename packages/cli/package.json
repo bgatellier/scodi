@@ -30,11 +30,9 @@
   ],
   "dependencies": {
     "@scodi/common": "workspace:^",
-    "ajv": "catalog:",
-    "ajv-errors": "catalog:",
-    "ajv-formats": "catalog:",
     "commander": "catalog:",
-    "ora": "catalog:"
+    "ora": "catalog:",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@config/vitest": "workspace:*",

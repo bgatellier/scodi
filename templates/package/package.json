@@ -20,10 +20,12 @@
     "lib": "lib"
   },
   "files": [
-    "lib/**/*"
+    "lib/**/*",
+    ".env.default"
   ],
   "dependencies": {
-    "@scodi/common": "workspace:^0.1.0"
+    "@scodi/common": "workspace:^0.1.0",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@config/vitest": "workspace:*",

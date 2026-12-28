@@ -210,9 +210,6 @@ catalogs:
     ajv-errors:
       specifier: ^3.0.0
       version: 3.0.0
-    ajv-formats:
-      specifier: ^3.0.1
-      version: 3.0.1
     commander:
       specifier: ^15.1.0
       version: 15.1.0
@@ -327,21 +324,15 @@ importers:
       '@scodi/common':
         specifier: workspace:^
         version: link:../common
-      ajv:
-        specifier: 'catalog:'
-        version: 8.21.0
-      ajv-errors:
-        specifier: 'catalog:'
-        version: 3.0.0(ajv@8.21.0)
-      ajv-formats:
-        specifier: 'catalog:'
-        version: 3.0.1(ajv@8.21.0)
       commander:
         specifier: 'catalog:'
         version: 15.1.0
       ora:
         specifier: 'catalog:'
         version: 10.0.0
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@config/vitest':
         specifier: workspace:*
@@ -508,6 +499,9 @@ importers:
       '@scodi/common':
         specifier: workspace:^
         version: link:../common
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@config/vitest':
         specifier: workspace:*
