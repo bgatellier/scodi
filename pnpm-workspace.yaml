@@ -15,7 +15,7 @@ catalog:
   '@vitest/coverage-v8': ^5.1.2
   ajv: ^8.18.0
   ajv-errors: ^3.0.0
-  commander: ^15.1.0
+  cac: ^7.1.1
   fastify: ^5.8.2
   greenit-analysis-cli: github:cnumr/GreenIT-Analysis-cli#v0.2.0
   lighthouse: ^13.0.3

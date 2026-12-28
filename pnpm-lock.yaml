@@ -210,9 +210,9 @@ catalogs:
     ajv-errors:
       specifier: ^3.0.0
       version: 3.0.0
-    commander:
-      specifier: ^15.1.0
-      version: 15.1.0
+    cac:
+      specifier: ^7.1.1
+      version: 7.1.1
     fastify:
       specifier: ^5.8.2
       version: 5.12.10
@@ -324,9 +324,9 @@ importers:
       '@scodi/common':
         specifier: workspace:^
         version: link:../common
-      commander:
+      cac:
         specifier: 'catalog:'
-        version: 15.1.0
+        version: 7.1.1
       ora:
         specifier: 'catalog:'
         version: 10.0.0
@@ -1650,10 +1650,6 @@ packages:
 
   colorette@2.0.20:
     resolution: {integrity: sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==}
-
-  commander@15.1.0:
-    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
-    engines: {node: '>=22.12.0'}
 
   compress-commons@4.1.2:
     resolution: {integrity: sha512-D3uMHtGc/fcO1Gt1/L7i1e33VOvD4A9hfQLP+6ewd+BvG/gQ84Yh4oftEhAdjSMgBgwGL+jsppT7JYNpo6MHHg==}
@@ -4447,8 +4443,6 @@ snapshots:
   color-name@1.1.4: {}
 
   colorette@2.0.20: {}
-
-  commander@15.1.0: {}
 
   compress-commons@4.1.2:
     dependencies:

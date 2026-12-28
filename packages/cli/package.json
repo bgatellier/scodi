@@ -30,7 +30,7 @@
   ],
   "dependencies": {
     "@scodi/common": "workspace:^",
-    "commander": "catalog:",
+    "cac": "catalog:",
     "ora": "catalog:",
     "valibot": "catalog:"
   },
