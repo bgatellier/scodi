@@ -7,6 +7,7 @@ const BASE_HEADER: Record<"Content-Type", string> = {
 /**
  * The response body is returned unvalidated: callers are responsible for
  * validating it against the schema of the API they query.
+ * @throws if the response status is not 2xx
  */
 export async function get(url: string): Promise<unknown> {
 	const response = await fetch(url, {
@@ -14,12 +15,19 @@ export async function get(url: string): Promise<unknown> {
 		headers: BASE_HEADER,
 	});
 
+	if (!response.ok) {
+		throw new Error(
+			`The GET request to ${url} failed with the status ${response.status} ${response.statusText}`.trim(),
+		);
+	}
+
 	return response.json();
 }
 
 /**
  * The response body is returned unvalidated: callers are responsible for
  * validating it against the schema of the API they query.
+ * @throws if the response status is not 2xx
  */
 export async function post(
 	url: string,
@@ -32,6 +40,12 @@ export async function post(
 		body: stringifiedBody,
 		headers: BASE_HEADER,
 	});
+
+	if (!response.ok) {
+		throw new Error(
+			`The POST request to ${url} failed with the status ${response.status} ${response.statusText}`.trim(),
+		);
+	}
 
 	return response.json();
 }
