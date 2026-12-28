@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createServer } from "./build/CreateServer.js";
-import { analysisModules } from "./data/AnalysisModules.js";
-import { listenerModules } from "./data/ListenerModules.js";
+import { analysisModules } from "./fixtures/AnalysisModules.js";
+import { listenerModules } from "./fixtures/ListenerModules.js";
 
 describe("Start an analysis with an invalid request", () => {
 	it("Get a 404 status code with an invalid verb and path", async () => {
