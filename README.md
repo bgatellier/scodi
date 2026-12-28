@@ -5,7 +5,6 @@
 
 [![npm](https://img.shields.io/npm/v/%40scodi%2Fcli?logo=npm "List Scodi packages on npmjs.com")](https://www.npmjs.com/search?q=%40scodi)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=scodi-cli&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=scodi-cli "View coverage details")
-[![Known Vulnerabilities](https://snyk.io/test/github/bgatellier/scodi/badge.svg?targetFile=packages/cli/package.json)](https://snyk.io/test/github/bgatellier/scodi?targetFile=packages/cli/package.json "View known vulnerabilities")
 
 </div>
 
