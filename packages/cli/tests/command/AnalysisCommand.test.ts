@@ -1,10 +1,11 @@
 import type { ModuleMetadata } from "@scodi/common";
-import { Command, InvalidArgumentError } from "commander";
+import { type CAC, cac } from "cac";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import {
 	createAnalysisSubcommand,
 	createAnalysisSubcommandCallback,
 } from "../../src/command/analysis/AnalysisCommand.js";
+import { InvalidArgumentError } from "../../src/error/InvalidArgumentError.js";
 import { checkEnv, initializeModules } from "../../src/module/ModuleLoader.js";
 import { migrateListenerDatabase } from "../../src/module/ModuleMigration.js";
 import {
@@ -12,6 +13,7 @@ import {
 	startAnalysis,
 } from "../../src/module/ModuleOrchestrator.js";
 import type { PackageJsonModule } from "../../src/module/PackageJson.js";
+import { buildArgv } from "../helpers.js";
 
 vi.mock("../../src/module/ModuleLoader.js", () => ({
 	checkEnv: vi.fn(),
@@ -44,7 +46,6 @@ const notifyListenerModulesMock = notifyListenerModules as Mock<
 >;
 
 const optionConfigInline = '{"url": "https://www.ipcc.ch"}';
-let program: Command;
 
 type SubcommandCallback = (
 	verbose: boolean,
@@ -95,125 +96,107 @@ function createListenerModulesMetadataMap(): Map<string, PackageJsonModule> {
 	]);
 }
 
-function createProgram(callback: SubcommandCallback): Command {
-	const program = new Command();
-	const analysisCommand = createAnalysisSubcommand(
+function createCli(callback: SubcommandCallback): CAC {
+	const cli = cac("scodi");
+	createAnalysisSubcommand(
+		cli,
 		createAnalysisModuleMetadata(),
 		createListenerModulesMetadataMap(),
 		callback,
 	);
 
-	program.addCommand(analysisCommand);
-
-	return program;
+	return cli;
 }
 
+let cli: CAC;
+
 beforeEach(() => {
-	program = createProgram(() => Promise.resolve());
+	cli = createCli(() => Promise.resolve());
 });
 
 it("Create an analysis command", () => {
-	program.parse(["analysis", "--config", optionConfigInline], { from: "user" });
+	cli.parse(buildArgv(["analysis", "--config", optionConfigInline]), {
+		run: false,
+	});
 
-	expect(program.commands).toHaveLength(1);
-
-	const command = program.commands[0];
-	const options = command.opts();
-
-	expect(command.name()).toBe("analysis");
-	expect(Object.keys(options)).toHaveLength(2);
-	expect(options).toHaveProperty("config", JSON.parse(optionConfigInline));
-	expect(options).toHaveProperty("verbose", false);
+	expect(cli.commands).toHaveLength(1);
+	expect(cli.matchedCommand?.name).toBe("analysis");
+	// cac applies the default value of the verbose option
+	expect(cli.options.verbose).toBe(false);
+	// the config value is kept raw: it is parsed in the command action
+	expect(cli.options.config).toBe(optionConfigInline);
 });
 
-it("Create an analysis command with the listener option", () => {
-	program.parse(
-		["analysis", "--config", optionConfigInline, "--threshold", "83"],
-		{
-			from: "user",
-		},
+it("Create an analysis command with the threshold option", () => {
+	cli.parse(
+		buildArgv([
+			"analysis",
+			"--config",
+			optionConfigInline,
+			"--threshold",
+			"83",
+		]),
+		{ run: false },
 	);
 
-	expect(program.commands).toHaveLength(1);
-
-	const command = program.commands[0];
-	const options = command.opts();
-
-	expect(command.name()).toBe("analysis");
-	expect(Object.keys(options)).toHaveLength(3);
-	expect(options).toHaveProperty("config", JSON.parse(optionConfigInline));
-	expect(options).toHaveProperty("verbose", false);
-	expect(options).toHaveProperty("threshold", 83);
+	expect(cli.matchedCommand?.name).toBe("analysis");
+	expect(cli.options.verbose).toBe(false);
+	expect(cli.options.config).toBe(optionConfigInline);
+	// cac converts numeric-looking values to numbers while parsing
+	expect(cli.options.threshold).toBe(83);
 });
 
-it("Create an analysis command with only 1 listener modules using the --except-listeners option", () => {
-	program.parse(
-		[
+it("Create an analysis command with the --except-listeners option", () => {
+	cli.parse(
+		buildArgv([
 			"analysis",
 			"--config",
 			optionConfigInline,
 			"--except-listeners",
 			"listener1",
-		],
-		{
-			from: "user",
-		},
+		]),
+		{ run: false },
 	);
 
-	expect(program.commands).toHaveLength(1);
-
-	const command = program.commands[0];
-	const options = command.opts();
-
-	expect(command.name()).toBe("analysis");
-	expect(Object.keys(options)).toHaveLength(3);
-	expect(options).toHaveProperty("config", JSON.parse(optionConfigInline));
-	expect(options).toHaveProperty("verbose", false);
-	expect(options).toHaveProperty("exceptListeners", ["listener1"]);
+	expect(cli.matchedCommand?.name).toBe("analysis");
+	expect(cli.options.verbose).toBe(false);
+	expect(cli.options.exceptListeners).toBe("listener1");
 });
 
-it("Create an analysis command with only 1 listener modules using the --only-listeners option", () => {
-	program.parse(
-		[
+it("Create an analysis command with the --only-listeners option", () => {
+	cli.parse(
+		buildArgv([
 			"analysis",
 			"--config",
 			optionConfigInline,
 			"--only-listeners",
 			"listener1",
-		],
-		{
-			from: "user",
-		},
+		]),
+		{ run: false },
 	);
 
-	expect(program.commands).toHaveLength(1);
-
-	const command = program.commands[0];
-	const options = command.opts();
-
-	expect(command.name()).toBe("analysis");
-	expect(Object.keys(options)).toHaveLength(3);
-	expect(options).toHaveProperty("config", JSON.parse(optionConfigInline));
-	expect(options).toHaveProperty("verbose", false);
-	expect(options).toHaveProperty("onlyListeners", ["listener1"]);
+	expect(cli.matchedCommand?.name).toBe("analysis");
+	expect(cli.options.verbose).toBe(false);
+	expect(cli.options.onlyListeners).toBe("listener1");
 });
 
 describe("analysis subcommand action", () => {
 	it("invokes the callback with the parsed and validated options", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await program.parseAsync(
-			[
+		cli.parse(
+			buildArgv([
 				"analysis",
 				"--config",
 				optionConfigInline,
 				"--threshold",
 				"83",
 				"--verbose",
-			],
-			{ from: "user" },
+			]),
+			{ run: false },
 		);
+		await cli.runMatchedCommand();
 
 		expect(callback).toHaveBeenCalledTimes(1);
 		const [verbose, config, threshold, listenerMap] = callback.mock.calls[0];
@@ -228,18 +211,19 @@ describe("analysis subcommand action", () => {
 
 	it("removes the excepted listeners from the map passed to the callback", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await program.parseAsync(
-			[
+		cli.parse(
+			buildArgv([
 				"analysis",
 				"--config",
 				optionConfigInline,
 				"--except-listeners",
 				"listener1",
-			],
-			{ from: "user" },
+			]),
+			{ run: false },
 		);
+		await cli.runMatchedCommand();
 
 		expect(callback).toHaveBeenCalledTimes(1);
 		const listenerMap = callback.mock.calls[0][3];
@@ -248,18 +232,19 @@ describe("analysis subcommand action", () => {
 
 	it("keeps only the selected listeners from the map passed to the callback", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await program.parseAsync(
-			[
+		cli.parse(
+			buildArgv([
 				"analysis",
 				"--config",
 				optionConfigInline,
 				"--only-listeners",
 				"listener1",
-			],
-			{ from: "user" },
+			]),
+			{ run: false },
 		);
+		await cli.runMatchedCommand();
 
 		expect(callback).toHaveBeenCalledTimes(1);
 		const listenerMap = callback.mock.calls[0][3];
@@ -268,64 +253,92 @@ describe("analysis subcommand action", () => {
 
 	it("rejects with an InvalidArgumentError when the threshold is out of range", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await expect(
-			program.parseAsync(
-				["analysis", "--config", optionConfigInline, "--threshold", "101"],
-				{ from: "user" },
-			),
-		).rejects.toBeInstanceOf(InvalidArgumentError);
+		cli.parse(
+			buildArgv([
+				"analysis",
+				"--config",
+				optionConfigInline,
+				"--threshold",
+				"101",
+			]),
+			{ run: false },
+		);
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
 		expect(callback).not.toHaveBeenCalled();
 	});
 
 	it("rejects with an InvalidArgumentError when the config is missing", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await expect(
-			program.parseAsync(["analysis"], { from: "user" }),
-		).rejects.toBeInstanceOf(InvalidArgumentError);
+		cli.parse(buildArgv(["analysis"]), { run: false });
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
+		expect(callback).not.toHaveBeenCalled();
+	});
+
+	it("rejects with an InvalidArgumentError when the config is invalid", async () => {
+		const callback = vi.fn().mockResolvedValue(undefined);
+		const cli = createCli(callback);
+
+		cli.parse(buildArgv(["analysis", "--config", "not-a-file-nor-json"]), {
+			run: false,
+		});
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
 		expect(callback).not.toHaveBeenCalled();
 	});
 
 	it("rejects with an InvalidArgumentError when a listener id is unknown", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await expect(
-			program.parseAsync(
-				[
-					"analysis",
-					"--config",
-					optionConfigInline,
-					"--except-listeners",
-					"unknown",
-				],
-				{ from: "user" },
-			),
-		).rejects.toBeInstanceOf(InvalidArgumentError);
+		cli.parse(
+			buildArgv([
+				"analysis",
+				"--config",
+				optionConfigInline,
+				"--except-listeners",
+				"unknown",
+			]),
+			{ run: false },
+		);
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
 		expect(callback).not.toHaveBeenCalled();
 	});
 
 	it("rejects with an InvalidArgumentError when except-listeners and only-listeners are combined", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await expect(
-			program.parseAsync(
-				[
-					"analysis",
-					"--config",
-					optionConfigInline,
-					"--except-listeners",
-					"listener1",
-					"--only-listeners",
-					"listener2",
-				],
-				{ from: "user" },
-			),
-		).rejects.toBeInstanceOf(InvalidArgumentError);
+		cli.parse(
+			buildArgv([
+				"analysis",
+				"--config",
+				optionConfigInline,
+				"--except-listeners",
+				"listener1",
+				"--only-listeners",
+				"listener2",
+			]),
+			{ run: false },
+		);
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
 		expect(callback).not.toHaveBeenCalled();
 	});
 });

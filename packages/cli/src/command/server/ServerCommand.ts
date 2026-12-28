@@ -11,15 +11,18 @@ import {
 	type Result,
 	validateServerInput,
 } from "@scodi/common";
-import { Command, InvalidArgumentError } from "commander";
+import type { CAC, Command } from "cac";
+import { InvalidArgumentError } from "../../error/InvalidArgumentError.js";
 import { checkEnv, initializeModules } from "../../module/ModuleLoader.js";
 import { startServer } from "../../module/ModuleOrchestrator.js";
 import type { PackageJsonModule } from "../../module/PackageJson.js";
-import { createVerboseOption } from "../CommonOption.js";
+import { addOption, createVerboseOption } from "../CommonOption.js";
 import {
 	createCorsOption,
 	createPortOption,
-	type ServerOptions,
+	parseCorsOption,
+	parsePortOption,
+	type RawServerOptions,
 } from "./ServerOption.js";
 
 type ServerSubcommandCallback = (
@@ -28,45 +31,56 @@ type ServerSubcommandCallback = (
 	corsOptions: FastifyCorsOptions | undefined,
 ) => Promise<void>;
 
+/**
+ * Transform the raw options parsed by cac into the input expected by
+ * validateServerInput(). The option values are parsed here because
+ * cac does not support custom value parsers.
+ * Undefined values are kept as-is so that the validation reports them.
+ */
 function prepareOptionsForValidation(
-	options: ServerOptions,
+	options: RawServerOptions,
 ): ParsedServerInput {
 	return {
-		cors: options.cors,
-		port: options.port,
-		verbose: options.verbose,
-	};
+		cors:
+			options.cors === undefined ? undefined : parseCorsOption(options.cors),
+		port:
+			options.port === undefined ? undefined : parsePortOption(options.port),
+		verbose: options.verbose === true,
+	} as ParsedServerInput;
 }
 
 /**
  * Create a command dedicated to the given server module
  */
 export const createServerSubcommand = (
+	cli: CAC,
 	moduleMetadata: ModuleMetadata,
 	callback: ServerSubcommandCallback,
 ): Command => {
-	const subcommand = new Command(moduleMetadata.id);
+	const subcommand = cli.command(
+		moduleMetadata.id,
+		`Starts the ${moduleMetadata.name} server`,
+	);
 
-	subcommand
-		.description(`Starts the ${moduleMetadata.name} server`)
-		.addOption(createVerboseOption())
-		.addOption(createPortOption())
-		.addOption(createCorsOption())
-		.action(async (options: ServerOptions) => {
-			try {
-				const unvalidatedInputs = prepareOptionsForValidation(options);
-				const { cors, port, verbose } = validateServerInput(unvalidatedInputs);
+	addOption(subcommand, createVerboseOption());
+	addOption(subcommand, createPortOption());
+	addOption(subcommand, createCorsOption());
 
-				await callback(verbose, port, cors);
-			} catch (error) {
-				const e =
-					error instanceof InputError
-						? new InvalidArgumentError(error.message)
-						: error;
+	subcommand.action(async (options: RawServerOptions) => {
+		try {
+			const unvalidatedInputs = prepareOptionsForValidation(options);
+			const { cors, port, verbose } = validateServerInput(unvalidatedInputs);
 
-				throw e;
-			}
-		});
+			await callback(verbose, port, cors);
+		} catch (error) {
+			const e =
+				error instanceof InputError
+					? new InvalidArgumentError(error.message)
+					: error;
+
+			throw e;
+		}
+	});
 
 	return subcommand;
 };

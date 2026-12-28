@@ -2,24 +2,13 @@ import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Option } from "commander";
 
 /**
- * Call the argParser of a Commander Option directly, so that parse-time
- * errors are thrown to the test instead of being handled by Commander
- * (which would call process.exit).
- *
- * Commander's parseArg signature is `<T>(value: string, previous: T) => T`.
- * On a fresh parse, Commander passes `undefined` as the previous value.
- * The argParser callbacks in this codebase ignore the previous value,
- * so passing `undefined` is safe.
+ * Build a fake process.argv from CLI arguments, for cac's parse()
+ * which expects the full argv (it slices the first 2 entries).
  */
-export function parseArg<T = unknown>(option: Option, value: string): T {
-	if (option.parseArg === undefined) {
-		throw new Error("The option has no argParser");
-	}
-
-	return option.parseArg(value, undefined as T);
+export function buildArgv(args: string[]): string[] {
+	return ["node", "scodi", ...args];
 }
 
 /** Temporary directories created by the tests, removed by cleanupTempDirs(). */
