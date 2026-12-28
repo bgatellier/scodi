@@ -23,14 +23,14 @@
   },
   "files": [
     "lib/**/*",
-    ".env.default",
-    ".env.schema.json"
+    ".env.default"
   ],
   "dependencies": {
     "@mikro-orm/core": "catalog:",
     "@mikro-orm/migrations": "catalog:",
     "@mikro-orm/mysql": "catalog:",
-    "@scodi/common": "workspace:^"
+    "@scodi/common": "workspace:^",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@config/vitest": "workspace:*",

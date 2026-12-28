@@ -30,8 +30,7 @@
   },
   "files": [
     "lib/**/*",
-    ".env.default",
-    ".env.schema.json"
+    ".env.default"
   ],
   "dependencies": {
     "@scodi/common": "workspace:^",

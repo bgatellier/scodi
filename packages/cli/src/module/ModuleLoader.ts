@@ -7,10 +7,8 @@ import {
 	type ModuleIndex,
 	type ModuleMetadata,
 } from "@scodi/common";
-import Ajv, { type AnySchema, type ErrorObject } from "ajv";
-import AjvErrors from "ajv-errors";
-import addFormats from "ajv-formats";
 import type { PackageJson } from "type-fest";
+import * as v from "valibot";
 import { EnvironmentError } from "../error/EnvironmentError.js";
 import type { PackageJsonModule } from "./PackageJson.js";
 
@@ -20,14 +18,9 @@ type ModulesMetadata = [
 	Map<string, PackageJsonModule>,
 ];
 
-const errors: ErrorObject[] = [];
-const ajv = new Ajv.default({ allErrors: true });
-addFormats.default(ajv);
-AjvErrors.default(ajv /*, {singleError: true} */);
-
 const PACKAGE_PREFIX = "@scodi/";
 const ENV_DEFAULT_VALUES_NAME = ".env.default";
-const ENV_VALIDATION_SCHEMA_NAME = ".env.schema.json";
+const ENV_VALIDATION_SCHEMA_NAME = "lib/envSchema.js";
 
 /**
  * Load the installed modules metadata:
@@ -86,7 +79,8 @@ export async function loadFiles(
 /**
  * Check the environment variables:
  * 1. set default values
- * 2. validate the variables
+ * 2. validate the variables against the valibot schema exported as `envSchema`
+ *    by each module from ENV_VALIDATION_SCHEMA_NAME
  */
 export async function checkEnv(modulesPaths: string[]): Promise<void> {
 	modulesPaths.forEach((modulePath, _index) => {
@@ -96,24 +90,34 @@ export async function checkEnv(modulesPaths: string[]): Promise<void> {
 		}
 	});
 
-	const schemasContent = await loadFiles(
-		modulesPaths,
-		ENV_VALIDATION_SCHEMA_NAME,
-	);
-	const schemas = schemasContent.map(
-		(content) => JSON.parse(content) as AnySchema,
-	);
+	const issues: v.BaseIssue<unknown>[] = [];
 
-	schemas.forEach((schema, _index) => {
-		const validate = ajv.compile(schema);
-
-		if (!validate(env)) {
-			errors.push(...(validate.errors ?? []));
+	for (const modulePath of modulesPaths) {
+		const schemaPath = modulePath + ENV_VALIDATION_SCHEMA_NAME;
+		if (!existsSync(schemaPath)) {
+			continue;
 		}
-	});
 
-	if (errors.length > 0) {
-		throw new EnvironmentError(errors);
+		// The ?t= query parameter busts Node's ESM module cache, ensuring a fresh
+		// import on each call (e.g. in watch mode or across test runs).
+		const schemaModule = (await import(`${schemaPath}?t=${Date.now()}`)) as {
+			envSchema?: v.GenericSchema;
+		};
+
+		if (undefined === schemaModule.envSchema) {
+			throw new Error(
+				`The module at ${modulePath} must export a valibot schema named \`envSchema\` from ${ENV_VALIDATION_SCHEMA_NAME}`,
+			);
+		}
+
+		const result = v.safeParse(schemaModule.envSchema, env);
+		if (!result.success) {
+			issues.push(...result.issues);
+		}
+	}
+
+	if (issues.length > 0) {
+		throw new EnvironmentError(issues);
 	}
 }
 
