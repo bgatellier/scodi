@@ -1,6 +1,4 @@
-import type { ValidatedAnalysisInput } from "../../index.js";
-import type { Service } from "../../service/Service.js";
-import type { GenericReport, ReportArguments } from "../Report.js";
+import { BaseReport, type ReportArguments } from "../Report.js";
 import type { SsllabsServerGrade } from "./enum/SsllabsServerGrade.js";
 import type { SsllabsServerEndpoint } from "./model/SsllabsServerEndpoint.js";
 import type { SsllabsServerReadyResult } from "./model/SsllabsServerResult.js";
@@ -42,43 +40,15 @@ const computeEndpoints = (endpoints: SsllabsServerEndpoint[]): number => {
 	return sumGrades / grades.length;
 };
 
-export class SsllabsServerReport
-	implements GenericReport<SsllabsServerReadyResult>
-{
-	readonly #analyzedUrl: string;
-	readonly #date: Date;
+export class SsllabsServerReport extends BaseReport<SsllabsServerReadyResult> {
 	readonly #grade: string;
 	readonly #normalizedGrade: number;
-	readonly #result: SsllabsServerReadyResult;
-	readonly #resultUrl: string | undefined;
-	readonly #service: Service;
-	readonly #inputs: Pick<ValidatedAnalysisInput, "config" | "threshold">;
 
-	constructor({
-		analyzedUrl,
-		date,
-		result,
-		resultUrl,
-		service,
-		inputs,
-	}: ReportArguments<SsllabsServerReadyResult>) {
-		this.#analyzedUrl = analyzedUrl;
-		this.#date = date;
-		this.#result = result;
-		this.#resultUrl = resultUrl;
-		this.#service = service;
-		this.#inputs = inputs;
+	constructor(args: ReportArguments<SsllabsServerReadyResult>) {
+		super(args);
 
-		this.#normalizedGrade = computeEndpoints(this.#result.endpoints);
+		this.#normalizedGrade = computeEndpoints(this.result.endpoints);
 		this.#grade = this.#normalizedGrade.toString();
-	}
-
-	get analyzedUrl(): string {
-		return this.#analyzedUrl;
-	}
-
-	get date(): Date {
-		return this.#date;
 	}
 
 	get grade(): string {
@@ -87,33 +57,5 @@ export class SsllabsServerReport
 
 	get normalizedGrade(): number {
 		return this.#normalizedGrade;
-	}
-
-	get result(): SsllabsServerReadyResult {
-		return this.#result;
-	}
-
-	get resultUrl(): string | undefined {
-		return this.#resultUrl;
-	}
-
-	get service(): Service {
-		return this.#service;
-	}
-
-	get inputs(): Pick<ValidatedAnalysisInput, "config" | "threshold"> {
-		return this.#inputs;
-	}
-
-	displayGrade(): string {
-		return this.normalizedGrade.toString() === this.grade
-			? `${this.grade}/100`
-			: `${this.grade} (${this.normalizedGrade}/100)`;
-	}
-
-	isThresholdReached(): boolean | undefined {
-		return this.inputs.threshold === undefined
-			? undefined
-			: this.normalizedGrade >= this.inputs.threshold;
 	}
 }

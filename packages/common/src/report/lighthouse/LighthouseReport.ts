@@ -1,7 +1,6 @@
 import type { Result } from "lighthouse";
-import { logger, type ValidatedAnalysisInput } from "../../index.js";
-import type { Service } from "../../service/Service.js";
-import type { GenericReport, ReportArguments } from "../Report.js";
+import { logger } from "../../index.js";
+import { BaseReport, type ReportArguments } from "../Report.js";
 import type { LighthouseResult } from "./LighthouseResult.js";
 
 const compute = (
@@ -39,41 +38,15 @@ function normalize(avgScore: number, fractionDigits?: number): number {
 	return Number.parseFloat((100 * avgScore).toFixed(fractionDigits));
 }
 
-export class LighthouseReport implements GenericReport<LighthouseResult> {
-	readonly #analyzedUrl: string;
-	readonly #date: Date;
+export class LighthouseReport extends BaseReport<LighthouseResult> {
 	readonly #grade: string;
 	readonly #normalizedGrade: number;
-	readonly #result: LighthouseResult;
-	readonly #resultUrl: string | undefined;
-	readonly #service: Service;
-	readonly #inputs: Pick<ValidatedAnalysisInput, "config" | "threshold">;
 
-	constructor({
-		analyzedUrl,
-		date,
-		result,
-		resultUrl,
-		service,
-		inputs,
-	}: ReportArguments<LighthouseResult>) {
-		this.#analyzedUrl = analyzedUrl;
-		this.#date = date;
-		this.#result = result;
-		this.#resultUrl = resultUrl;
-		this.#service = service;
-		this.#inputs = inputs;
+	constructor(args: ReportArguments<LighthouseResult>) {
+		super(args);
 
-		this.#normalizedGrade = compute(this.#result.categories);
+		this.#normalizedGrade = compute(this.result.categories);
 		this.#grade = this.#normalizedGrade.toString();
-	}
-
-	get analyzedUrl(): string {
-		return this.#analyzedUrl;
-	}
-
-	get date(): Date {
-		return this.#date;
 	}
 
 	get grade(): string {
@@ -82,33 +55,5 @@ export class LighthouseReport implements GenericReport<LighthouseResult> {
 
 	get normalizedGrade(): number {
 		return this.#normalizedGrade;
-	}
-
-	get result(): LighthouseResult {
-		return this.#result;
-	}
-
-	get resultUrl(): string | undefined {
-		return this.#resultUrl;
-	}
-
-	get service(): Service {
-		return this.#service;
-	}
-
-	get inputs(): Pick<ValidatedAnalysisInput, "config" | "threshold"> {
-		return this.#inputs;
-	}
-
-	displayGrade(): string {
-		return this.normalizedGrade.toString() === this.grade
-			? `${this.grade}/100`
-			: `${this.grade} (${this.normalizedGrade}/100)`;
-	}
-
-	isThresholdReached(): boolean | undefined {
-		return this.inputs.threshold === undefined
-			? undefined
-			: this.normalizedGrade >= this.inputs.threshold;
 	}
 }
