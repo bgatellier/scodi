@@ -1,9 +1,9 @@
-import type { ModuleIndex, ModuleMetadata } from "@scodi/common";
+import type { Log, ModuleIndex, ModuleMetadata } from "@scodi/common";
 import { SsllabsServerModule } from "./SsllabsServerModule.js";
 
 export const initialize: ModuleIndex["initialize"] = (
 	moduleMetadata: ModuleMetadata,
-	verbose: boolean,
+	log: Log,
 ) => {
-	return new SsllabsServerModule(moduleMetadata, verbose);
+	return new SsllabsServerModule(moduleMetadata, log);
 };

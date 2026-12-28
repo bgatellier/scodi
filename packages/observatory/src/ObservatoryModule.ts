@@ -1,4 +1,5 @@
 import {
+	type Log,
 	logger,
 	Module,
 	type ModuleAnalysisInterface,
@@ -14,12 +15,12 @@ export class ObservatoryModule
 {
 	readonly #client: Client;
 
-	constructor(moduleMetadata: ModuleMetadata, verbose: boolean) {
-		super(moduleMetadata, verbose);
+	constructor(moduleMetadata: ModuleMetadata, log: Log) {
+		super(moduleMetadata, log);
 
 		this.#client = new Client();
 
-		if (verbose) {
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}

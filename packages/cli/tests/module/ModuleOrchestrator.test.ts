@@ -84,7 +84,7 @@ function createAnalysisModule(
 		id: "test-analysis-tool",
 		name: "Scodi Test Analysis Tool",
 		service: { name: "Test Analysis Tool" },
-		verbose: false,
+		log: "normal",
 		startAnalysis: startAnalysisImpl,
 	};
 }
@@ -96,7 +96,7 @@ function createListenerModule(
 		id: "test-listener",
 		name: "Scodi Test Listener",
 		service: { name: "Test Listener" },
-		verbose: false,
+		log: "normal",
 		notifyAnalysisDone,
 	};
 }
@@ -108,7 +108,7 @@ function createServerModule(
 		id: "test-server",
 		name: "Scodi Test Server",
 		service: { name: "Test Server" },
-		verbose: false,
+		log: "normal",
 		createServer: vi.fn().mockResolvedValue(fastifyInstance),
 	};
 }

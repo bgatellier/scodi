@@ -1,6 +1,7 @@
 import {
 	type Config,
 	Helper,
+	type Log,
 	logger,
 	Module,
 	type ModuleAnalysisInterface,
@@ -23,12 +24,12 @@ export class SsllabsServerModule
 	readonly #client: Client;
 	#threshold?: number;
 
-	constructor(moduleMetadata: ModuleMetadata, verbose: boolean) {
-		super(moduleMetadata, verbose);
+	constructor(moduleMetadata: ModuleMetadata, log: Log) {
+		super(moduleMetadata, log);
 
 		this.#client = new Client();
 
-		if (verbose) {
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}

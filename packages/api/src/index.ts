@@ -1,9 +1,9 @@
-import type { ModuleIndex, ModuleMetadata } from "@scodi/common";
+import type { Log, ModuleIndex, ModuleMetadata } from "@scodi/common";
 import { ApiModule } from "./ApiModule.js";
 
 export const initialize: ModuleIndex["initialize"] = (
 	moduleMetadata: ModuleMetadata,
-	verbose: boolean,
+	log: Log,
 ) => {
-	return new ApiModule(moduleMetadata, verbose);
+	return new ApiModule(moduleMetadata, log);
 };

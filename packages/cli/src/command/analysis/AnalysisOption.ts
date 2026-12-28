@@ -1,21 +1,30 @@
-import { InvalidArgumentError, Option } from "commander";
 import type { JsonValue } from "type-fest";
 import { isErrnoException } from "../../error/ErrnoException.js";
+import { InvalidArgumentError } from "../../error/InvalidArgumentError.js";
 import { readFile } from "../../filesystem/fs.js";
 import { snakeCaseToCamelCase } from "../../text/case.js";
-import type { CommonOptions } from "../CommonOption.js";
+import type { CliOptionDefinition } from "../CommonOption.js";
 
-export type AnalysisOptions = CommonOptions & { config: JsonValue } & Partial<{
-		threshold: number;
-		exceptListeners: string[]; // array of strings because of the .argParser() on the Option
-		onlyListeners: string[]; // array of strings because of the .argParser() on the Option
-	}>;
+/**
+ * Options as received by the command action, before parsing.
+ *
+ * cac parses the argv with mri, which converts numeric-looking values
+ * to numbers: the values are therefore typed as unknown and are parsed
+ * by the parse functions below, in the command action.
+ */
+export interface RawAnalysisOptions {
+	log?: unknown;
+	config?: unknown;
+	threshold?: unknown;
+	exceptListeners?: unknown;
+	onlyListeners?: unknown;
+}
 
 // the keys are used to create the options names:
 // - options long names: keys names
 // - options short names: first letter of the keys names
 const ANALYSIS_OPTIONS: {
-	[key in keyof Omit<AnalysisOptions, keyof CommonOptions>]-?: string;
+	[key in keyof Omit<RawAnalysisOptions, "log">]-?: string;
 } = {
 	config: "config",
 	threshold: "threshold",
@@ -28,84 +37,105 @@ function parseConfig(config: string): JsonValue {
 }
 
 /**
- * Create the --config option.
+ * Parse the --config option value.
  * Accepts either a file path to a JSON file, either an inline JSON.
  * Additional JSON schema validation is done in a dedicated validation process.
  */
-export function createConfigOption(): Option {
-	return new Option(
-		`-${ANALYSIS_OPTIONS.config[0]}, --${ANALYSIS_OPTIONS.config} <${ANALYSIS_OPTIONS.config}>`,
-		"Path to the JSON configuration file",
-	).argParser<JsonValue>((config) => {
-		try {
-			const configStringified = readFile(config);
+export function parseConfigOption(value: unknown): JsonValue {
+	// cac may have converted a numeric-looking value to a number
+	const config = String(value);
 
-			return parseConfig(configStringified);
-		} catch (error) {
-			if (isErrnoException(error)) {
-				// triggered if the file cannot be read (e.g. invalid path)
-				try {
-					return parseConfig(config);
-				} catch (_error) {
-					throw new InvalidArgumentError(
-						"The configuration is neither a file or a valid stringified JSON. Please check the file path or the JSON syntax.",
-					);
-				}
-			} else if (error instanceof SyntaxError) {
+	try {
+		const configStringified = readFile(config);
+
+		return parseConfig(configStringified);
+	} catch (error) {
+		if (isErrnoException(error)) {
+			// triggered if the file cannot be read (e.g. invalid path)
+			try {
+				return parseConfig(config);
+			} catch (_error) {
 				throw new InvalidArgumentError(
-					"The content of the configuration file cannot be parsed as JSON. Please check the syntax.",
+					"The configuration is neither a file or a valid stringified JSON. Please check the file path or the JSON syntax.",
 				);
 			}
-
-			throw error;
+		} else if (error instanceof SyntaxError) {
+			throw new InvalidArgumentError(
+				"The content of the configuration file cannot be parsed as JSON. Please check the syntax.",
+			);
 		}
-	});
+
+		throw error;
+	}
 }
 
 /**
- * Create the --threshold option.
+ * Parse the --threshold option value.
  * Accepts a number.
  * Additional JSON schema validation is done in a dedicated validation process.
  */
-export function createThresholdOption(): Option {
-	return new Option(
-		`-${ANALYSIS_OPTIONS.threshold[0]}, --${ANALYSIS_OPTIONS.threshold} <${ANALYSIS_OPTIONS.threshold}>`,
-		"A threshold between 0 and 100 that you want to reach with the analysis",
-	).argParser<number>((value) => {
-		const threshold = Number(value);
+export function parseThresholdOption(value: unknown): number {
+	const threshold = Number(value);
 
-		if (Number.isNaN(threshold)) {
-			throw new InvalidArgumentError("Must be a number");
-		}
+	if (Number.isNaN(threshold)) {
+		throw new InvalidArgumentError("Must be a number");
+	}
 
-		return threshold;
-	});
+	return threshold;
 }
 
 /**
- * Create the --except-listeners option.
+ * Parse the --except-listeners and --only-listeners option values.
  * Accepts a comma-separated list of string.
  * Additional JSON schema validation is done in a dedicated validation process.
  */
-export function createExceptListenersOption(): Option {
-	return new Option(
-		`--le, --${ANALYSIS_OPTIONS.exceptListeners} <${snakeCaseToCamelCase(
+export function parseListenersOption(value: unknown): string[] {
+	return String(value).split(",");
+}
+
+/**
+ * Create the --config option definition.
+ */
+export function createConfigOption(): CliOptionDefinition {
+	return {
+		rawName: `-${ANALYSIS_OPTIONS.config[0]}, --${ANALYSIS_OPTIONS.config} <${ANALYSIS_OPTIONS.config}>`,
+		description: "Path to the JSON configuration file",
+	};
+}
+
+/**
+ * Create the --threshold option definition.
+ */
+export function createThresholdOption(): CliOptionDefinition {
+	return {
+		rawName: `-${ANALYSIS_OPTIONS.threshold[0]}, --${ANALYSIS_OPTIONS.threshold} <${ANALYSIS_OPTIONS.threshold}>`,
+		description:
+			"A threshold between 0 and 100 that you want to reach with the analysis",
+	};
+}
+
+/**
+ * Create the --except-listeners option definition.
+ */
+export function createExceptListenersOption(): CliOptionDefinition {
+	return {
+		rawName: `--le, --${ANALYSIS_OPTIONS.exceptListeners} <${snakeCaseToCamelCase(
 			ANALYSIS_OPTIONS.exceptListeners,
 		)}>`,
-		"A comma-separated list of listener modules that will not be triggered after the analysis is done",
-	).argParser<string[]>((value) => value.split(","));
+		description:
+			"A comma-separated list of listener modules that will not be triggered after the analysis is done",
+	};
 }
 
 /**
- * Create the --only-listeners option.
- * Accepts a comma-separated list of string.
- * Additional JSON schema validation is done in a dedicated validation process.
+ * Create the --only-listeners option definition.
  */
-export function createOnlyListenersOption(): Option {
-	return new Option(
-		`--lo, --${ANALYSIS_OPTIONS.onlyListeners} <${snakeCaseToCamelCase(
+export function createOnlyListenersOption(): CliOptionDefinition {
+	return {
+		rawName: `--lo, --${ANALYSIS_OPTIONS.onlyListeners} <${snakeCaseToCamelCase(
 			ANALYSIS_OPTIONS.onlyListeners,
 		)}>`,
-		"A comma-separated list of listener modules that will be triggered after the analysis is done",
-	).argParser<string[]>((value) => value.split(","));
+		description:
+			"A comma-separated list of listener modules that will be triggered after the analysis is done",
+	};
 }

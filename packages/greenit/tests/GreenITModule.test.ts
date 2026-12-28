@@ -55,7 +55,7 @@ describe("Run GreenIT analysis", () => {
 			},
 		};
 
-		const module = new GreenITModule(moduleMetadata, true);
+		const module = new GreenITModule(moduleMetadata, "verbose");
 		const analysisReport = await module.startAnalysis(Conf);
 
 		expect(analysisReport).toHaveProperty("analyzedUrl", SuccessReport.url);
@@ -94,7 +94,7 @@ describe("Run GreenIT analysis", () => {
 			},
 		};
 
-		const module = new GreenITModule(moduleMetadata, true);
+		const module = new GreenITModule(moduleMetadata, "verbose");
 
 		await expect(module.startAnalysis(Conf)).rejects.toThrow(
 			"Error during GreenIT analysis. Increasing the timeout can be a solution",
@@ -120,7 +120,7 @@ describe("Run GreenIT analysis", () => {
 
 		const THRESHOLD = 30;
 
-		const module = new GreenITModule(moduleMetadata, true);
+		const module = new GreenITModule(moduleMetadata, "verbose");
 		const analysisReport = await module.startAnalysis(Conf, THRESHOLD);
 
 		expect(analysisReport).toHaveProperty("analyzedUrl", SuccessReport.url);
@@ -159,7 +159,7 @@ describe("Run GreenIT analysis", () => {
 
 		const THRESHOLD = 30;
 
-		const module = new GreenITModule(moduleMetadata, true);
+		const module = new GreenITModule(moduleMetadata, "verbose");
 		const analysisReport = await module.startAnalysis(Conf, THRESHOLD);
 
 		expect(analysisReport).toHaveProperty("analyzedUrl", SuccessReport.url);
@@ -201,7 +201,7 @@ describe("Run GreenIT analysis", () => {
 		] as const) {
 			createJsonReportsMock.mockResolvedValue([{ path, name: path }]);
 
-			const module = new GreenITModule(moduleMetadata, true);
+			const module = new GreenITModule(moduleMetadata, "verbose");
 			const promise = module.startAnalysis(Conf);
 
 			await expect(promise).rejects.toThrow(GreenITError);
@@ -233,7 +233,7 @@ describe("Run GreenIT analysis", () => {
 			},
 		};
 
-		const module = new GreenITModule(moduleMetadata, true);
+		const module = new GreenITModule(moduleMetadata, "verbose");
 		const promise = module.startAnalysis(Conf);
 
 		await expect(promise).rejects.toThrow(GreenITError);

@@ -24,7 +24,7 @@ describe("MySQLClient", () => {
 	});
 
 	it("getMigrator returns the ORM migrator", async () => {
-		const client = new MySQLClient(false);
+		const client = new MySQLClient("normal");
 
 		const migrator = await client.getMigrator();
 
@@ -32,7 +32,7 @@ describe("MySQLClient", () => {
 	});
 
 	it("getMigrator reuses the ORM across calls", async () => {
-		const client = new MySQLClient(false);
+		const client = new MySQLClient("normal");
 
 		await client.getMigrator();
 		await client.getMigrator();
@@ -41,7 +41,7 @@ describe("MySQLClient", () => {
 	});
 
 	it("getMigrator initializes the ORM with the database config", async () => {
-		const client = new MySQLClient(true);
+		const client = new MySQLClient("verbose");
 
 		await client.getMigrator();
 
@@ -54,7 +54,7 @@ describe("MySQLClient", () => {
 
 	it("save persists the report and closes the connection", async () => {
 		const report = generateMockReport();
-		const client = new MySQLClient(false);
+		const client = new MySQLClient("normal");
 
 		await client.save(report);
 
@@ -79,7 +79,7 @@ describe("MySQLClient", () => {
 	it("save reuses an existing service entity", async () => {
 		const existingService = new ServiceEntity({ name: "Mozilla Observatory" });
 		findOneMock.mockImplementation(() => Promise.resolve(existingService));
-		const client = new MySQLClient(false);
+		const client = new MySQLClient("normal");
 
 		await client.save(generateMockReport());
 
@@ -88,7 +88,7 @@ describe("MySQLClient", () => {
 	});
 
 	it("save opens a fresh ORM and entity manager after each close", async () => {
-		const client = new MySQLClient(false);
+		const client = new MySQLClient("normal");
 
 		await client.save(generateMockReport());
 		await client.save(generateMockReport());

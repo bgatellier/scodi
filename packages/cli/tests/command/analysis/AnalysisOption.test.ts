@@ -1,25 +1,23 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { InvalidArgumentError } from "commander";
-import type { JsonValue } from "type-fest";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	createConfigOption,
 	createExceptListenersOption,
 	createOnlyListenersOption,
 	createThresholdOption,
+	parseConfigOption,
+	parseListenersOption,
+	parseThresholdOption,
 } from "../../../src/command/analysis/AnalysisOption.js";
-import { cleanupTempDirs, createTempDir, parseArg } from "../../helpers.js";
+import { InvalidArgumentError } from "../../../src/error/InvalidArgumentError.js";
+import { cleanupTempDirs, createTempDir } from "../../helpers.js";
 
 afterEach(cleanupTempDirs);
 
-describe("createConfigOption", () => {
+describe("parseConfigOption", () => {
 	it("parses an inline JSON string", () => {
-		const option = createConfigOption();
-
-		expect(
-			parseArg<JsonValue>(option, '{"url": "https://www.ipcc.ch"}'),
-		).toEqual({
+		expect(parseConfigOption('{"url": "https://www.ipcc.ch"}')).toEqual({
 			url: "https://www.ipcc.ch",
 		});
 	});
@@ -28,20 +26,17 @@ describe("createConfigOption", () => {
 		const dir = createTempDir("scodi-config-option-", false);
 		const configPath = join(dir, "config.json");
 		writeFileSync(configPath, '{"url": "https://www.ipcc.ch"}');
-		const option = createConfigOption();
 
-		expect(parseArg<JsonValue>(option, configPath)).toEqual({
+		expect(parseConfigOption(configPath)).toEqual({
 			url: "https://www.ipcc.ch",
 		});
 	});
 
 	it("throws an InvalidArgumentError when the value is neither an existing file nor valid JSON", () => {
-		const option = createConfigOption();
-
-		expect(() => parseArg(option, "not-a-file-nor-json")).toThrowError(
+		expect(() => parseConfigOption("not-a-file-nor-json")).toThrowError(
 			InvalidArgumentError,
 		);
-		expect(() => parseArg(option, "not-a-file-nor-json")).toThrowError(
+		expect(() => parseConfigOption("not-a-file-nor-json")).toThrowError(
 			"The configuration is neither a file or a valid stringified JSON. Please check the file path or the JSON syntax.",
 		);
 	});
@@ -50,25 +45,23 @@ describe("createConfigOption", () => {
 		const dir = createTempDir("scodi-config-option-", false);
 		const configPath = join(dir, "config.json");
 		writeFileSync(configPath, "{invalid json");
-		const option = createConfigOption();
 
-		expect(() => parseArg(option, configPath)).toThrowError(
+		expect(() => parseConfigOption(configPath)).toThrowError(
 			InvalidArgumentError,
 		);
-		expect(() => parseArg(option, configPath)).toThrowError(
+		expect(() => parseConfigOption(configPath)).toThrowError(
 			"The content of the configuration file cannot be parsed as JSON. Please check the syntax.",
 		);
 	});
 
 	it("rethrows the error when reading the file fails with a non-ENOENT error", () => {
-		const option = createConfigOption();
 		// reading a directory fails with EISDIR, which is neither an ENOENT
 		// ErrnoException nor a SyntaxError: the error is rethrown as-is
 		const dir = createTempDir("scodi-config-option-", false);
 
 		let caught: unknown;
 		try {
-			parseArg(option, dir);
+			parseConfigOption(dir);
 		} catch (error) {
 			caught = error;
 		}
@@ -79,36 +72,65 @@ describe("createConfigOption", () => {
 	});
 });
 
-describe("createThresholdOption", () => {
+describe("parseThresholdOption", () => {
 	it("parses a number", () => {
-		const option = createThresholdOption();
+		expect(parseThresholdOption("83")).toBe(83);
+	});
 
-		expect(parseArg<number>(option, "83")).toBe(83);
+	it("parses a value already converted to a number by cac", () => {
+		expect(parseThresholdOption(83)).toBe(83);
 	});
 
 	it("throws an InvalidArgumentError when the value is not a number", () => {
-		const option = createThresholdOption();
-
-		expect(() => parseArg(option, "abc")).toThrowError(InvalidArgumentError);
-		expect(() => parseArg(option, "abc")).toThrowError("Must be a number");
+		expect(() => parseThresholdOption("abc")).toThrowError(
+			InvalidArgumentError,
+		);
+		expect(() => parseThresholdOption("abc")).toThrowError("Must be a number");
 	});
 });
 
-describe("createExceptListenersOption", () => {
+describe("parseListenersOption", () => {
 	it("parses a comma-separated list of listeners", () => {
-		const option = createExceptListenersOption();
-
-		expect(parseArg<string[]>(option, "listener1,listener2")).toEqual([
+		expect(parseListenersOption("listener1,listener2")).toEqual([
 			"listener1",
 			"listener2",
 		]);
 	});
+
+	it("parses a single listener", () => {
+		expect(parseListenersOption("listener1")).toEqual(["listener1"]);
+	});
 });
 
-describe("createOnlyListenersOption", () => {
-	it("parses a comma-separated list of listeners", () => {
-		const option = createOnlyListenersOption();
+describe("option definitions", () => {
+	it("creates the --config option definition", () => {
+		expect(createConfigOption()).toEqual({
+			rawName: "-c, --config <config>",
+			description: "Path to the JSON configuration file",
+		});
+	});
 
-		expect(parseArg<string[]>(option, "listener1")).toEqual(["listener1"]);
+	it("creates the --threshold option definition", () => {
+		expect(createThresholdOption()).toEqual({
+			rawName: "-t, --threshold <threshold>",
+			description:
+				"A threshold between 0 and 100 that you want to reach with the analysis",
+		});
+	});
+
+	it("creates the --except-listeners option definition", () => {
+		expect(createExceptListenersOption()).toEqual({
+			rawName: "--le, --except-listeners <exceptListeners>",
+			description:
+				"A comma-separated list of listener modules that will not be triggered after the analysis is done",
+		});
+	});
+
+	it("creates the --only-listeners option definition", () => {
+		expect(createOnlyListenersOption()).toEqual({
+			rawName: "--lo, --only-listeners <onlyListeners>",
+			description:
+				"A comma-separated list of listener modules that will be triggered after the analysis is done",
+		});
 	});
 });

@@ -28,7 +28,7 @@ describe("Starts an analysis", () => {
 	it("should run an analysis with a valid configuration", async () => {
 		lighthouseMock.mockResolvedValue(SuccessRunnerResult);
 
-		const module = new LighthouseModule(moduleMetadata, true);
+		const module = new LighthouseModule(moduleMetadata, "verbose");
 
 		const report = await module.startAnalysis(Conf);
 
@@ -45,7 +45,7 @@ describe("Starts an analysis", () => {
 			...Conf,
 			yolo: true,
 		} as unknown as LighthouseConfig;
-		const module = new LighthouseModule(moduleMetadata, true);
+		const module = new LighthouseModule(moduleMetadata, "verbose");
 
 		await expect(module.startAnalysis(INVALID_CONF)).rejects.toThrow();
 	});
@@ -54,7 +54,7 @@ describe("Starts an analysis", () => {
 		lighthouseMock.mockResolvedValue(SuccessRunnerResult);
 
 		const THRESHOLD = 80;
-		const module = new LighthouseModule(moduleMetadata, true);
+		const module = new LighthouseModule(moduleMetadata, "verbose");
 
 		const report = await module.startAnalysis(Conf, THRESHOLD);
 

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { env, loadEnvFile } from "node:process";
 import {
+	type Log,
 	logger,
 	type Module,
 	type ModuleIndex,
@@ -124,7 +125,7 @@ export async function checkEnv(modulesPaths: string[]): Promise<void> {
 
 export async function initializeModules<M extends Module>(
 	listenerModulesMap: Map<string, PackageJsonModule>,
-	verbose: boolean,
+	log: Log,
 ): Promise<M[]> {
 	const paths: string[] = [];
 	const metadatas: ModuleMetadata[] = [];
@@ -136,7 +137,7 @@ export async function initializeModules<M extends Module>(
 
 	const promises = paths.map((path) => import(path) as Promise<ModuleIndex>);
 
-	if (verbose) {
+	if (log === "verbose") {
 		logger.info(
 			`Importing modules ${metadatas
 				.map((metadata) => metadata.id)
@@ -146,7 +147,7 @@ export async function initializeModules<M extends Module>(
 
 	const moduleIndexes = await Promise.all(promises);
 
-	if (verbose) {
+	if (log === "verbose") {
 		logger.info(
 			`Modules ${metadatas
 				.map((metadata) => metadata.id)
@@ -156,7 +157,7 @@ export async function initializeModules<M extends Module>(
 
 	// as Promise.all() keeps the order, the arrays paths, metadatas, promises and modules have all the exact same indexation
 	return moduleIndexes.map(
-		(moduleIndex, i) => moduleIndex.initialize(metadatas[i], verbose) as M,
+		(moduleIndex, i) => moduleIndex.initialize(metadatas[i], log) as M,
 	);
 }
 

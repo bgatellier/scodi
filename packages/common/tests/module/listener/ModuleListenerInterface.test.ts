@@ -32,19 +32,19 @@ class PlainModule extends Module {}
 
 describe("isModuleListener", () => {
 	it("returns true when the module defines notifyAnalysisDone on its prototype", () => {
-		expect(isModuleListener(new ListenerModule(moduleMetadata, false))).toBe(
+		expect(isModuleListener(new ListenerModule(moduleMetadata, "normal"))).toBe(
 			true,
 		);
 	});
 
 	it("returns true when the module defines notifyAnalysisDone as an own property", () => {
 		expect(
-			isModuleListener(new OwnPropertyListenerModule(moduleMetadata, false)),
+			isModuleListener(new OwnPropertyListenerModule(moduleMetadata, "normal")),
 		).toBe(true);
 	});
 
 	it("returns false when the module does not define notifyAnalysisDone", () => {
-		expect(isModuleListener(new PlainModule(moduleMetadata, false))).toBe(
+		expect(isModuleListener(new PlainModule(moduleMetadata, "normal"))).toBe(
 			false,
 		);
 	});

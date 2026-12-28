@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import type { Class } from "type-fest";
+import type { Log } from "../logger/Log.js";
 import { logger } from "../logger/logger.js";
 
 /**
@@ -10,7 +11,7 @@ import { logger } from "../logger/logger.js";
 export function getPuppeteerBrowserExecutablePath<T>(
 	nodeModulesCwd: string,
 	errorClass: Class<T>,
-	verbose: boolean,
+	log: Log,
 ): string {
 	const { stdout, stderr, status, error } = spawnSync(
 		process.execPath,
@@ -35,7 +36,7 @@ export function getPuppeteerBrowserExecutablePath<T>(
 
 	const executablePath = stdout.trim();
 
-	if (verbose) {
+	if (log === "verbose") {
 		logger.info(`Browser path: ${executablePath}`);
 	}
 

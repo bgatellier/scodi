@@ -1,9 +1,9 @@
-import type { ModuleIndex, ModuleMetadata } from "@scodi/common";
+import type { Log, ModuleIndex, ModuleMetadata } from "@scodi/common";
 import { LighthouseModule } from "./LighthouseModule.js";
 
 export const initialize: ModuleIndex["initialize"] = (
 	moduleMetadata: ModuleMetadata,
-	verbose: boolean,
+	log: Log,
 ) => {
-	return new LighthouseModule(moduleMetadata, verbose);
+	return new LighthouseModule(moduleMetadata, log);
 };

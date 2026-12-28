@@ -243,8 +243,11 @@ describe("loadFiles", () => {
 });
 
 describe("initializeModules", () => {
-	it("imports the modules and calls initialize with the scodi metadata and the verbose flag", async () => {
-		const modules = await initializeModules(createListenerModulesMap(), false);
+	it("imports the modules and calls initialize with the scodi metadata and the log", async () => {
+		const modules = await initializeModules(
+			createListenerModulesMap(),
+			"normal",
+		);
 
 		// the results are returned in the same order as the map entries,
 		// and are genuine Module instances like the real scodi modules
@@ -257,20 +260,23 @@ describe("initializeModules", () => {
 				id: "first",
 				name: "First module",
 				service: { name: "First service" },
-				verbose: false,
+				log: "normal",
 			},
 			{
 				id: "second",
 				name: "Second module",
 				service: { name: "Second service" },
-				verbose: false,
+				log: "normal",
 			},
 		]);
 		expect(logger.info).not.toHaveBeenCalled();
 	});
 
-	it("logs the imported modules and their initialization when verbose is true", async () => {
-		const modules = await initializeModules(createListenerModulesMap(), true);
+	it("logs the imported modules and their initialization when the log is verbose", async () => {
+		const modules = await initializeModules(
+			createListenerModulesMap(),
+			"verbose",
+		);
 
 		// ModuleLoader logs the import, and each module constructor logs
 		// its own initialization (as the real scodi modules do)
@@ -285,13 +291,13 @@ describe("initializeModules", () => {
 				id: "first",
 				name: "First module",
 				service: { name: "First service" },
-				verbose: true,
+				log: "verbose",
 			},
 			{
 				id: "second",
 				name: "Second module",
 				service: { name: "Second service" },
-				verbose: true,
+				log: "verbose",
 			},
 		]);
 	});

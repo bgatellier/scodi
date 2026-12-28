@@ -31,7 +31,7 @@ export const analysisModules: ModuleAnalysisInterface<
 					},
 				}),
 			),
-		verbose: false,
+		log: "normal",
 	},
 	{
 		id: "observatory",
@@ -60,6 +60,6 @@ export const analysisModules: ModuleAnalysisInterface<
 					},
 				}),
 			),
-		verbose: false,
+		log: "normal",
 	},
 ];

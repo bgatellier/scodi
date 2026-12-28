@@ -32,19 +32,19 @@ class PlainModule extends Module {}
 
 describe("isModuleAnalysis", () => {
 	it("returns true when the module defines startAnalysis on its prototype", () => {
-		expect(isModuleAnalysis(new AnalysisModule(moduleMetadata, false))).toBe(
+		expect(isModuleAnalysis(new AnalysisModule(moduleMetadata, "normal"))).toBe(
 			true,
 		);
 	});
 
 	it("returns true when the module defines startAnalysis as an own property", () => {
 		expect(
-			isModuleAnalysis(new OwnPropertyAnalysisModule(moduleMetadata, false)),
+			isModuleAnalysis(new OwnPropertyAnalysisModule(moduleMetadata, "normal")),
 		).toBe(true);
 	});
 
 	it("returns false when the module does not define startAnalysis", () => {
-		expect(isModuleAnalysis(new PlainModule(moduleMetadata, false))).toBe(
+		expect(isModuleAnalysis(new PlainModule(moduleMetadata, "normal"))).toBe(
 			false,
 		);
 	});

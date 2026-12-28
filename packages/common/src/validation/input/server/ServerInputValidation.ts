@@ -1,7 +1,7 @@
 import type { SchemaObject } from "ajv";
 import type { ValidatedServerInput } from "../../../input/ServerInput.js";
 import { validateInput } from "../InputValidation.js";
-import verboseSchema from "../schema/verbose.json" with { type: "json" };
+import logSchema from "../schema/log.json" with { type: "json" };
 import corsSchema from "./schema/cors.json" with { type: "json" };
 import portSchema from "./schema/port.json" with { type: "json" };
 
@@ -11,9 +11,15 @@ function getValidationSchema(): SchemaObject {
 		properties: {
 			cors: corsSchema,
 			port: portSchema,
-			verbose: verboseSchema,
+			log: logSchema,
 		},
 		additionalProperties: false,
+		// customize error messages with ajv-errors
+		errorMessage: {
+			properties: {
+				log: "log should be one of: verbose, normal",
+			},
+		},
 	};
 }
 

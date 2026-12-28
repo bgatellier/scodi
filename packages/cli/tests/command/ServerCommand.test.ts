@@ -1,13 +1,15 @@
-import type { ModuleMetadata } from "@scodi/common";
-import { Command, InvalidArgumentError } from "commander";
+import type { Log, ModuleMetadata } from "@scodi/common";
+import { type CAC, cac } from "cac";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import {
 	createServerSubcommand,
 	createServerSubcommandCallback,
 } from "../../src/command/server/ServerCommand.js";
+import { InvalidArgumentError } from "../../src/error/InvalidArgumentError.js";
 import { checkEnv, initializeModules } from "../../src/module/ModuleLoader.js";
 import { startServer } from "../../src/module/ModuleOrchestrator.js";
 import type { PackageJsonModule } from "../../src/module/PackageJson.js";
+import { buildArgv } from "../helpers.js";
 
 vi.mock("../../src/module/ModuleLoader.js", () => ({
 	checkEnv: vi.fn(),
@@ -21,7 +23,7 @@ vi.mock("../../src/module/ModuleOrchestrator.js", () => ({
 // Single casts (not "as unknown as"): Mock<T> extends T, so the cast is safe.
 const checkEnvMock = checkEnv as Mock<(paths: string[]) => Promise<void>>;
 const initializeModulesMock = initializeModules as Mock<
-	(map: Map<string, PackageJsonModule>, verbose: boolean) => Promise<unknown[]>
+	(map: Map<string, PackageJsonModule>, log: Log) => Promise<unknown[]>
 >;
 const startServerMock = startServer as Mock<
 	(
@@ -33,101 +35,98 @@ const startServerMock = startServer as Mock<
 	) => Promise<void>
 >;
 
+const moduleMetadata: ModuleMetadata = {
+	id: "test-server",
+	type: "server",
+	name: "Scodi Test Server",
+	service: {
+		name: "Test Server",
+	},
+};
+
+function createCli(
+	callback: (log: Log, port: number, cors: unknown) => Promise<void>,
+): CAC {
+	const cli = cac("scodi");
+	createServerSubcommand(cli, moduleMetadata, callback);
+
+	return cli;
+}
+
 it("Create a server command", () => {
-	const moduleMetadata: ModuleMetadata = {
-		id: "test-server",
-		type: "server",
-		name: "Scodi Test Server",
-		service: {
-			name: "Test Server",
-		},
-	};
-
 	const optionCors = '{"origin":"http://127.0..0.1:8080/"}';
-	const optionPort = 3000;
+	const cli = createCli(() => Promise.resolve());
 
-	const program = new Command();
-
-	const serverCommand = createServerSubcommand(moduleMetadata, () =>
-		Promise.resolve(),
+	cli.parse(
+		buildArgv(["test-server", "--port", "3000", "--cors", optionCors]),
+		{ run: false },
 	);
 
-	program.addCommand(serverCommand);
-	program.parse(
-		["test-server", "--port", optionPort.toString(), "--cors", optionCors],
-		{ from: "user" },
-	);
-
-	expect(program.commands).toHaveLength(1);
-
-	const command = program.commands[0];
-	const options = command.opts();
-
-	expect(command.name()).toBe(moduleMetadata.id);
-	expect(Object.keys(options)).toHaveLength(3);
-	expect(options).toHaveProperty("cors", JSON.parse(optionCors));
-	expect(options).toHaveProperty("port", optionPort);
-	expect(options).toHaveProperty("verbose", false);
+	expect(cli.commands).toHaveLength(1);
+	expect(cli.matchedCommand?.name).toBe(moduleMetadata.id);
+	// cac applies the default value of the log option
+	expect(cli.options.log).toBe("normal");
+	// cac converts numeric-looking values to numbers while parsing
+	expect(cli.options.port).toBe(3000);
+	// the cors value is kept raw: it is parsed in the command action
+	expect(cli.options.cors).toBe(optionCors);
 });
 
 describe("server subcommand action", () => {
-	const moduleMetadata: ModuleMetadata = {
-		id: "test-server",
-		type: "server",
-		name: "Scodi Test Server",
-		service: {
-			name: "Test Server",
-		},
-	};
-
-	function createProgram(
-		callback: (verbose: boolean, port: number, cors: unknown) => Promise<void>,
-	): Command {
-		const program = new Command();
-		program.addCommand(createServerSubcommand(moduleMetadata, callback));
-
-		return program;
-	}
-
 	it("invokes the callback with the parsed and validated options", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await program.parseAsync(
-			[
+		cli.parse(
+			buildArgv([
 				"test-server",
 				"--port",
 				"8080",
 				"--cors",
 				'{"origin":"http://127.0.0.1:8080/"}',
-				"--verbose",
-			],
-			{ from: "user" },
+				"--log",
+				"verbose",
+			]),
+			{ run: false },
 		);
+		await cli.runMatchedCommand();
 
-		expect(callback).toHaveBeenCalledWith(true, 8080, {
+		expect(callback).toHaveBeenCalledWith("verbose", 8080, {
 			origin: "http://127.0.0.1:8080/",
 		});
 	});
 
 	it("uses the default port when the --port option is not provided", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await program.parseAsync(["test-server"], { from: "user" });
+		cli.parse(buildArgv(["test-server"]), { run: false });
+		await cli.runMatchedCommand();
 
-		expect(callback).toHaveBeenCalledWith(false, 3000, undefined);
+		expect(callback).toHaveBeenCalledWith("normal", 3000, undefined);
 	});
 
 	it("rejects with an InvalidArgumentError when the port is out of range", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
-		const program = createProgram(callback);
+		const cli = createCli(callback);
 
-		await expect(
-			program.parseAsync(["test-server", "--port", "70000"], {
-				from: "user",
-			}),
-		).rejects.toBeInstanceOf(InvalidArgumentError);
+		cli.parse(buildArgv(["test-server", "--port", "70000"]), { run: false });
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
+		expect(callback).not.toHaveBeenCalled();
+	});
+
+	it("rejects with an InvalidArgumentError when the port is not a number", async () => {
+		const callback = vi.fn().mockResolvedValue(undefined);
+		const cli = createCli(callback);
+
+		cli.parse(buildArgv(["test-server", "--port", "abc"]), { run: false });
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
 		expect(callback).not.toHaveBeenCalled();
 	});
 });
@@ -194,7 +193,7 @@ describe("createServerSubcommandCallback", () => {
 			analysisMap,
 			listenerMap,
 		);
-		await callback(true, 3000, { origin: "http://127.0.0.1:8080/" });
+		await callback("verbose", 3000, { origin: "http://127.0.0.1:8080/" });
 
 		// the environment is checked for the server module and the analysis modules
 		expect(checkEnvMock).toHaveBeenCalledWith([
@@ -203,11 +202,11 @@ describe("createServerSubcommandCallback", () => {
 		]);
 
 		// all three module groups are initialized
-		expect(initializeModulesMock).toHaveBeenCalledWith(analysisMap, true);
-		expect(initializeModulesMock).toHaveBeenCalledWith(listenerMap, true);
+		expect(initializeModulesMock).toHaveBeenCalledWith(analysisMap, "verbose");
+		expect(initializeModulesMock).toHaveBeenCalledWith(listenerMap, "verbose");
 		expect(initializeModulesMock).toHaveBeenCalledWith(
 			new Map([[serverModulePath, serverPackageJsonModule]]),
-			true,
+			"verbose",
 		);
 
 		// the server is started with all modules and the given options
@@ -233,7 +232,7 @@ describe("createServerSubcommandCallback", () => {
 			new Map(),
 			new Map(),
 		);
-		await callback(false, 8080, undefined);
+		await callback("normal", 8080, undefined);
 
 		expect(startServerMock).toHaveBeenCalledWith(
 			serverModuleInstance,

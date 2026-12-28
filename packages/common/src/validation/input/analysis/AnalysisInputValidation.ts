@@ -1,7 +1,7 @@
 import type { SchemaObject } from "ajv";
 import type { ModuleMetadata, ValidatedAnalysisInput } from "../../../index.js";
 import { validateInput } from "../InputValidation.js";
-import verboseSchema from "../schema/verbose.json" with { type: "json" };
+import logSchema from "../schema/log.json" with { type: "json" };
 import configSchema from "./schema/config.json" with { type: "json" };
 import thresholdSchema from "./schema/threshold.json" with { type: "json" };
 
@@ -24,7 +24,7 @@ export function getAnalysisValidationSchema(
 			except_listeners: listenerSchema,
 			only_listeners: listenerSchema,
 			// @TODO do not expose this field in the API
-			verbose: verboseSchema,
+			log: logSchema,
 		},
 		allOf: [
 			// make the listener options mutually exclusive
@@ -50,6 +50,7 @@ export function getAnalysisValidationSchema(
 					",",
 				)}`,
 				threshold: "threshold should be a number between 0 and 100",
+				log: "log should be one of: verbose, normal",
 			},
 		},
 	};

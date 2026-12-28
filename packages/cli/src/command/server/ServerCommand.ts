@@ -3,6 +3,7 @@ import {
 	type Config,
 	type GenericReport,
 	InputError,
+	type Log,
 	type ModuleAnalysisInterface,
 	type ModuleListenerInterface,
 	type ModuleMetadata,
@@ -11,62 +12,76 @@ import {
 	type Result,
 	validateServerInput,
 } from "@scodi/common";
-import { Command, InvalidArgumentError } from "commander";
+import type { CAC, Command } from "cac";
+import { InvalidArgumentError } from "../../error/InvalidArgumentError.js";
 import { checkEnv, initializeModules } from "../../module/ModuleLoader.js";
 import { startServer } from "../../module/ModuleOrchestrator.js";
 import type { PackageJsonModule } from "../../module/PackageJson.js";
-import { createVerboseOption } from "../CommonOption.js";
+import { addOption, createLogOption } from "../CommonOption.js";
 import {
 	createCorsOption,
 	createPortOption,
-	type ServerOptions,
+	parseCorsOption,
+	parsePortOption,
+	type RawServerOptions,
 } from "./ServerOption.js";
 
 type ServerSubcommandCallback = (
-	verbose: boolean,
+	log: Log,
 	port: number,
 	corsOptions: FastifyCorsOptions | undefined,
 ) => Promise<void>;
 
+/**
+ * Transform the raw options parsed by cac into the input expected by
+ * validateServerInput(). The option values are parsed here because
+ * cac does not support custom value parsers.
+ * Undefined values are kept as-is so that the validation reports them.
+ */
 function prepareOptionsForValidation(
-	options: ServerOptions,
+	options: RawServerOptions,
 ): ParsedServerInput {
 	return {
-		cors: options.cors,
-		port: options.port,
-		verbose: options.verbose,
-	};
+		cors:
+			options.cors === undefined ? undefined : parseCorsOption(options.cors),
+		port:
+			options.port === undefined ? undefined : parsePortOption(options.port),
+		log: options.log === undefined ? undefined : String(options.log),
+	} as ParsedServerInput;
 }
 
 /**
  * Create a command dedicated to the given server module
  */
 export const createServerSubcommand = (
+	cli: CAC,
 	moduleMetadata: ModuleMetadata,
 	callback: ServerSubcommandCallback,
 ): Command => {
-	const subcommand = new Command(moduleMetadata.id);
+	const subcommand = cli.command(
+		moduleMetadata.id,
+		`Starts the ${moduleMetadata.name} server`,
+	);
 
-	subcommand
-		.description(`Starts the ${moduleMetadata.name} server`)
-		.addOption(createVerboseOption())
-		.addOption(createPortOption())
-		.addOption(createCorsOption())
-		.action(async (options: ServerOptions) => {
-			try {
-				const unvalidatedInputs = prepareOptionsForValidation(options);
-				const { cors, port, verbose } = validateServerInput(unvalidatedInputs);
+	addOption(subcommand, createLogOption());
+	addOption(subcommand, createPortOption());
+	addOption(subcommand, createCorsOption());
 
-				await callback(verbose, port, cors);
-			} catch (error) {
-				const e =
-					error instanceof InputError
-						? new InvalidArgumentError(error.message)
-						: error;
+	subcommand.action(async (options: RawServerOptions) => {
+		try {
+			const unvalidatedInputs = prepareOptionsForValidation(options);
+			const { cors, port, log } = validateServerInput(unvalidatedInputs);
 
-				throw e;
-			}
-		});
+			await callback(log, port, cors);
+		} catch (error) {
+			const e =
+				error instanceof InputError
+					? new InvalidArgumentError(error.message)
+					: error;
+
+			throw e;
+		}
+	});
 
 	return subcommand;
 };
@@ -84,7 +99,7 @@ export function createServerSubcommandCallback(
 	listenerModulesMetadataMap: Map<string, PackageJsonModule>,
 ): ServerSubcommandCallback {
 	return async (
-		verbose: boolean,
+		log: Log,
 		port: number,
 		cors: FastifyCorsOptions | undefined,
 	) => {
@@ -96,14 +111,14 @@ export function createServerSubcommandCallback(
 		// initialize the server, analysis and listeners modules
 		const analysisModules = await initializeModules<
 			ModuleAnalysisInterface<Config, GenericReport<Result>>
-		>(analysisModulesMetadataMap, verbose);
+		>(analysisModulesMetadataMap, log);
 		const listenerModules = await initializeModules<ModuleListenerInterface>(
 			listenerModulesMetadataMap,
-			verbose,
+			log,
 		);
 		const serverModules = await initializeModules<ModuleServerInterface>(
 			new Map([[modulePath, packageJsonModule]]),
-			verbose,
+			log,
 		);
 
 		await startServer(

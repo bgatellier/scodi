@@ -51,7 +51,7 @@ describe("isModuleListenerDatabase", () => {
 	it("returns true when the module defines both migration methods on its prototype", () => {
 		expect(
 			isModuleListenerDatabase(
-				new DatabaseListenerModule(moduleMetadata, false),
+				new DatabaseListenerModule(moduleMetadata, "normal"),
 			),
 		).toBe(true);
 	});
@@ -59,7 +59,7 @@ describe("isModuleListenerDatabase", () => {
 	it("returns true when the module defines both migration methods as own properties", () => {
 		expect(
 			isModuleListenerDatabase(
-				new OwnPropertyDatabaseListenerModule(moduleMetadata, false),
+				new OwnPropertyDatabaseListenerModule(moduleMetadata, "normal"),
 			),
 		).toBe(true);
 	});
@@ -67,7 +67,7 @@ describe("isModuleListenerDatabase", () => {
 	it("returns false when only hasPendingMigrations is defined", () => {
 		expect(
 			isModuleListenerDatabase(
-				new OnlyHasPendingMigrationsModule(moduleMetadata, false),
+				new OnlyHasPendingMigrationsModule(moduleMetadata, "normal"),
 			),
 		).toBe(false);
 	});
@@ -75,14 +75,14 @@ describe("isModuleListenerDatabase", () => {
 	it("returns false when only runPendingMigrations is defined", () => {
 		expect(
 			isModuleListenerDatabase(
-				new OnlyRunPendingMigrationsModule(moduleMetadata, false),
+				new OnlyRunPendingMigrationsModule(moduleMetadata, "normal"),
 			),
 		).toBe(false);
 	});
 
 	it("returns false when no migration method is defined", () => {
 		expect(
-			isModuleListenerDatabase(new PlainModule(moduleMetadata, false)),
+			isModuleListenerDatabase(new PlainModule(moduleMetadata, "normal")),
 		).toBe(false);
 	});
 });
