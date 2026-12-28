@@ -1,5 +1,3 @@
-$schema: ../../.moon/cache/schemas/project.json
-
 language: typescript
 project:
   description: Analyses URLs with Qualys SSL Labs server

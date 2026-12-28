@@ -1,5 +1,3 @@
-$schema: ../../.moon/cache/schemas/project.json
-
 language: typescript
 project:
   description: Exposes an HTTP REST API that starts an analysis when it is requested
