@@ -29,3 +29,10 @@ export const SuccessRunnerResult = {
 		fetchTime: "1584540399",
 	},
 } as unknown as RunnerResult;
+
+export const NoRequestedUrlRunnerResult = {
+	lhr: {
+		...SuccessRunnerResult.lhr,
+		requestedUrl: undefined,
+	},
+} as unknown as RunnerResult;
