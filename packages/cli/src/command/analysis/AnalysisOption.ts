@@ -13,7 +13,7 @@ import type { CliOptionDefinition } from "../CommonOption.js";
  * by the parse functions below, in the command action.
  */
 export interface RawAnalysisOptions {
-	verbose?: boolean;
+	log?: unknown;
 	config?: unknown;
 	threshold?: unknown;
 	exceptListeners?: unknown;
@@ -24,7 +24,7 @@ export interface RawAnalysisOptions {
 // - options long names: keys names
 // - options short names: first letter of the keys names
 const ANALYSIS_OPTIONS: {
-	[key in keyof Omit<RawAnalysisOptions, "verbose">]-?: string;
+	[key in keyof Omit<RawAnalysisOptions, "log">]-?: string;
 } = {
 	config: "config",
 	threshold: "threshold",

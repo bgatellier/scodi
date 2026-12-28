@@ -22,6 +22,7 @@ export type {
 	ValidatedAnalysisInput,
 } from "./input/AnalysisInput.js";
 export type { ParsedServerInput } from "./input/ServerInput.js";
+export type { Log } from "./logger/Log.js";
 export { logger } from "./logger/logger.js";
 export {
 	isModuleAnalysis,

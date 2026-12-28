@@ -7,6 +7,7 @@ import {
 	type GreenITReport,
 	GreenITResultSchema,
 	getPuppeteerBrowserExecutablePath,
+	type Log,
 } from "@scodi/common";
 import {
 	createJsonReports,
@@ -30,7 +31,7 @@ const DEFAULT_OPTIONS: Options = {
 
 export async function requestResult(
 	config: GreenITConfig,
-	verbose: boolean,
+	log: Log,
 ): Promise<GreenITReport["result"]> {
 	// Resolve the greenit-analysis-cli directory with createRequire: a path
 	// relative to the current module would not point to the dependency once
@@ -42,7 +43,7 @@ export async function requestResult(
 			),
 		),
 		GreenITError,
-		verbose,
+		log,
 	);
 	const options = createOptions(config);
 

@@ -21,7 +21,7 @@ export async function createServer(
 				name: "Scodi API",
 			},
 		},
-		false,
+		"normal",
 	);
 
 	return apiModule.createServer(analysisModules, listenerModules);

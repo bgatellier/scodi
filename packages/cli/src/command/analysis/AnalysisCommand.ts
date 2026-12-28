@@ -3,6 +3,7 @@ import {
 	type GenericReport,
 	InputError,
 	isModuleListenerDatabase,
+	type Log,
 	type ModuleAnalysisInterface,
 	type ModuleListenerDatabaseInterface,
 	type ModuleListenerInterface,
@@ -20,7 +21,7 @@ import {
 	startAnalysis,
 } from "../../module/ModuleOrchestrator.js";
 import type { PackageJsonModule } from "../../module/PackageJson.js";
-import { addOption, createVerboseOption } from "../CommonOption.js";
+import { addOption, createLogOption } from "../CommonOption.js";
 import {
 	createConfigOption,
 	createExceptListenersOption,
@@ -33,7 +34,7 @@ import {
 } from "./AnalysisOption.js";
 
 type AnalysisSubcommandCallback = <C extends Config>(
-	verbose: boolean,
+	log: Log,
 	config: C,
 	threshold: number | undefined,
 	listenerModulesMetadataMap: Map<string, PackageJsonModule>,
@@ -65,7 +66,7 @@ function prepareOptionsForValidation(
 			options.onlyListeners === undefined
 				? undefined
 				: parseListenersOption(options.onlyListeners),
-		verbose: options.verbose === true,
+		log: options.log === undefined ? undefined : String(options.log),
 	} as ParsedAnalysisInput;
 }
 
@@ -83,7 +84,7 @@ export const createAnalysisSubcommand = <C extends Config>(
 		`Analyzes a URL with ${moduleMetadata.service.name}`,
 	);
 
-	addOption(subcommand, createVerboseOption());
+	addOption(subcommand, createLogOption());
 	addOption(subcommand, createConfigOption());
 	addOption(subcommand, createThresholdOption());
 	addOption(subcommand, createExceptListenersOption());
@@ -97,7 +98,7 @@ export const createAnalysisSubcommand = <C extends Config>(
 
 		try {
 			const unvalidatedInputs = prepareOptionsForValidation(options);
-			const { config, threshold, except_listeners, only_listeners, verbose } =
+			const { config, threshold, except_listeners, only_listeners, log } =
 				validateAnalysisInput(unvalidatedInputs, listenerModulesIds);
 
 			// reduce the listener modules that will be triggered at the end of the analysis
@@ -117,12 +118,7 @@ export const createAnalysisSubcommand = <C extends Config>(
 				});
 			}
 
-			await callback(
-				verbose,
-				config as C,
-				threshold,
-				listenerModulesMetadataMap,
-			);
+			await callback(log, config as C, threshold, listenerModulesMetadataMap);
 		} catch (error) {
 			const e =
 				error instanceof InputError
@@ -147,7 +143,7 @@ export function createAnalysisSubcommandCallback(
 	modulePath: string,
 ): AnalysisSubcommandCallback {
 	return async <C extends Config>(
-		verbose: boolean,
+		log: Log,
 		config: C,
 		threshold: number | undefined,
 		listenerModulesMetadataMap: Map<string, PackageJsonModule>,
@@ -157,10 +153,10 @@ export function createAnalysisSubcommandCallback(
 		// initialize the modules
 		const analysisModules = await initializeModules<
 			ModuleAnalysisInterface<Config, GenericReport<Result>>
-		>(new Map([[modulePath, packageJsonModule]]), verbose);
+		>(new Map([[modulePath, packageJsonModule]]), log);
 		const listenerModules = await initializeModules<ModuleListenerInterface>(
 			listenerModulesMetadataMap,
-			verbose,
+			log,
 		);
 
 		// run database migrations for listener database modules

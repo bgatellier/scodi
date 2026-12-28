@@ -2,6 +2,7 @@ import {
 	type Config,
 	type LighthouseConfig,
 	LighthouseReport,
+	type Log,
 	logger,
 	Module,
 	type ModuleAnalysisInterface,
@@ -15,10 +16,10 @@ export class LighthouseModule
 {
 	#threshold?: number;
 
-	constructor(moduleMetadata: ModuleMetadata, verbose: boolean) {
-		super(moduleMetadata, verbose);
+	constructor(moduleMetadata: ModuleMetadata, log: Log) {
+		super(moduleMetadata, log);
 
-		if (verbose) {
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}
@@ -29,7 +30,7 @@ export class LighthouseModule
 	): Promise<LighthouseReport> {
 		this.#threshold = threshold;
 
-		const result = await requestResult(config, this.verbose);
+		const result = await requestResult(config, this.log);
 
 		return this.#handleResult(config, result);
 	}

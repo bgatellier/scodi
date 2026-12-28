@@ -32,16 +32,20 @@ class PlainModule extends Module {}
 
 describe("isModuleServer", () => {
 	it("returns true when the module defines createServer on its prototype", () => {
-		expect(isModuleServer(new ServerModule(moduleMetadata, false))).toBe(true);
+		expect(isModuleServer(new ServerModule(moduleMetadata, "normal"))).toBe(
+			true,
+		);
 	});
 
 	it("returns true when the module defines createServer as an own property", () => {
 		expect(
-			isModuleServer(new OwnPropertyServerModule(moduleMetadata, false)),
+			isModuleServer(new OwnPropertyServerModule(moduleMetadata, "normal")),
 		).toBe(true);
 	});
 
 	it("returns false when the module does not define createServer", () => {
-		expect(isModuleServer(new PlainModule(moduleMetadata, false))).toBe(false);
+		expect(isModuleServer(new PlainModule(moduleMetadata, "normal"))).toBe(
+			false,
+		);
 	});
 });

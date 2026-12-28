@@ -59,7 +59,7 @@ describe("SsllabsServerModule", () => {
 	});
 
 	const createModule = (): SsllabsServerModule =>
-		new SsllabsServerModule(MODULE_METADATA, false);
+		new SsllabsServerModule(MODULE_METADATA, "normal");
 
 	// startAnalysis() requests the API a first time to launch the analysis
 	// (this response is discarded), then polls getResult() until the report

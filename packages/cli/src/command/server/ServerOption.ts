@@ -10,7 +10,7 @@ import type { CliOptionDefinition } from "../CommonOption.js";
  * by the parse functions below, in the command action.
  */
 export interface RawServerOptions {
-	verbose?: boolean;
+	log?: unknown;
 	port?: unknown;
 	cors?: unknown;
 }
@@ -19,7 +19,7 @@ export interface RawServerOptions {
 // - options long names: keys names
 // - options short names: first letter of the keys names
 const SERVER_OPTIONS: {
-	[key in keyof Omit<RawServerOptions, "verbose">]-?: string;
+	[key in keyof Omit<RawServerOptions, "log">]-?: string;
 } = {
 	port: "port",
 	cors: "cors",

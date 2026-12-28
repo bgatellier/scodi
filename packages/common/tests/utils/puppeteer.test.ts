@@ -49,7 +49,7 @@ describe("getPuppeteerBrowserExecutablePath", () => {
 		const path = getPuppeteerBrowserExecutablePath(
 			"/node/modules",
 			CustomError,
-			false,
+			"normal",
 		);
 
 		expect(path).toBe("/cache/puppeteer/chrome/linux-120/chrome");
@@ -60,20 +60,20 @@ describe("getPuppeteerBrowserExecutablePath", () => {
 		);
 	});
 
-	it("logs the browser path when verbose is enabled", () => {
+	it("logs the browser path when the log is verbose", () => {
 		const infoSpy = vi.spyOn(logger, "info").mockImplementation(() => {});
 		vi.mocked(spawnSync).mockReturnValue(spawnResult("/cache/chrome\n"));
 
-		getPuppeteerBrowserExecutablePath("/node/modules", CustomError, true);
+		getPuppeteerBrowserExecutablePath("/node/modules", CustomError, "verbose");
 
 		expect(infoSpy).toHaveBeenCalledWith("Browser path: /cache/chrome");
 	});
 
-	it("does not log the browser path when verbose is disabled", () => {
+	it("does not log the browser path when the log is normal", () => {
 		const infoSpy = vi.spyOn(logger, "info").mockImplementation(() => {});
 		vi.mocked(spawnSync).mockReturnValue(spawnResult("/cache/chrome\n"));
 
-		getPuppeteerBrowserExecutablePath("/node/modules", CustomError, false);
+		getPuppeteerBrowserExecutablePath("/node/modules", CustomError, "normal");
 
 		expect(infoSpy).not.toHaveBeenCalled();
 	});
@@ -86,7 +86,7 @@ describe("getPuppeteerBrowserExecutablePath", () => {
 
 		let thrown: unknown;
 		try {
-			getPuppeteerBrowserExecutablePath("/node/modules", CustomError, false);
+			getPuppeteerBrowserExecutablePath("/node/modules", CustomError, "normal");
 		} catch (error) {
 			thrown = error;
 		}
@@ -108,7 +108,7 @@ describe("getPuppeteerBrowserExecutablePath", () => {
 
 		let thrown: unknown;
 		try {
-			getPuppeteerBrowserExecutablePath("/node/modules", CustomError, false);
+			getPuppeteerBrowserExecutablePath("/node/modules", CustomError, "normal");
 		} catch (error) {
 			thrown = error;
 		}

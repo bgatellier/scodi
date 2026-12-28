@@ -1,5 +1,6 @@
 import {
 	type GenericReport,
+	type Log,
 	logger,
 	Module,
 	type ModuleListenerDatabaseInterface,
@@ -14,12 +15,12 @@ export class MySQLModule
 {
 	readonly #client: MySQLClient;
 
-	constructor(moduleMetadata: ModuleMetadata, verbose: boolean) {
-		super(moduleMetadata, verbose);
+	constructor(moduleMetadata: ModuleMetadata, log: Log) {
+		super(moduleMetadata, log);
 
-		this.#client = new MySQLClient(verbose);
+		this.#client = new MySQLClient(log);
 
-		if (verbose) {
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}

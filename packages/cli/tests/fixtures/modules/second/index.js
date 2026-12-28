@@ -3,18 +3,18 @@ import { logger, Module } from "@scodi/common";
 /**
  * Faithful copy of a real scodi module (see packages/observatory):
  * initialize() returns a class instance extending Module, and the
- * constructor logs its initialization when verbose is enabled.
+ * constructor logs its initialization when the log is verbose.
  */
 class SecondModule extends Module {
-	constructor(moduleMetadata, verbose) {
-		super(moduleMetadata, verbose);
+	constructor(moduleMetadata, log) {
+		super(moduleMetadata, log);
 
-		if (verbose) {
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}
 }
 
-export function initialize(moduleMetadata, verbose) {
-	return new SecondModule(moduleMetadata, verbose);
+export function initialize(moduleMetadata, log) {
+	return new SecondModule(moduleMetadata, log);
 }

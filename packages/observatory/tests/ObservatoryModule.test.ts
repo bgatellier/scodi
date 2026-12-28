@@ -27,7 +27,7 @@ describe("Starts an analysis", () => {
 				name: "Observatory Test",
 			},
 		},
-		false,
+		"normal",
 	);
 
 	it("Should start an analysis with a valid configuration without a threshold", async () => {

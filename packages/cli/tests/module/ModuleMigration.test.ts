@@ -22,7 +22,7 @@ function createListenerDatabaseModule(
 		id: "listener-database",
 		name: "Listener database",
 		service: { name: "Listener database service" },
-		verbose: false,
+		log: "normal",
 		notifyAnalysisDone: vi.fn(),
 		hasPendingMigrations: vi.fn().mockResolvedValue(false),
 		runPendingMigrations: vi.fn().mockResolvedValue(undefined),

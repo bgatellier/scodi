@@ -26,7 +26,7 @@ describe("MySQLModule", () => {
 	});
 
 	const createModule = (): MySQLModule =>
-		new MySQLModule(MODULE_METADATA, false);
+		new MySQLModule(MODULE_METADATA, "normal");
 
 	it("hasPendingMigrations returns false when no migration is pending", async () => {
 		const module = createModule();

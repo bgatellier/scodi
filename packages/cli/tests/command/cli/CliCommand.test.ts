@@ -112,8 +112,8 @@ describe("start", () => {
 		);
 	});
 
-	it("displays the version when -V is passed (not -v, which is the verbose flag)", async () => {
-		await start("/fake/cwd", buildArgv(["-V"]));
+	it("displays the version when -v is passed (the cac default version flag)", async () => {
+		await start("/fake/cwd", buildArgv(["-v"]));
 
 		expect(consoleInfoSpy).toHaveBeenCalledWith(
 			expect.stringContaining(ownPackageJson.version),

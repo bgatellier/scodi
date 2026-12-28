@@ -12,16 +12,16 @@ const moduleMetadata: ModuleMetadata = {
 };
 
 describe("Module", () => {
-	it("copies the metadata and the verbose flag", () => {
-		const module = new TestModule(moduleMetadata, true);
+	it("copies the metadata and the log", () => {
+		const module = new TestModule(moduleMetadata, "verbose");
 
 		expect(module.id).toBe("scodi-test");
 		expect(module.name).toBe("Scodi Test");
 		expect(module.service).toStrictEqual({ name: "Test service" });
-		expect(module.verbose).toBe(true);
+		expect(module.log).toBe("verbose");
 	});
 
-	it("keeps the verbose flag to false when it is not enabled", () => {
-		expect(new TestModule(moduleMetadata, false).verbose).toBe(false);
+	it("keeps the log to normal when it is not enabled", () => {
+		expect(new TestModule(moduleMetadata, "normal").log).toBe("normal");
 	});
 });

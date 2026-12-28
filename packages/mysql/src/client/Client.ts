@@ -2,6 +2,7 @@ import { type IMigrator, MikroORM } from "@mikro-orm/core";
 import type { MySqlDriver, SqlEntityManager } from "@mikro-orm/mysql";
 import {
 	type GenericReport,
+	type Log,
 	ReportEntity,
 	type Result,
 	ServiceEntity,
@@ -12,10 +13,10 @@ import databaseConfig from "../config/mikro-orm.config.js";
 export class MySQLClient {
 	#em: SqlEntityManager | undefined;
 	#orm: MikroORM<MySqlDriver> | undefined;
-	readonly #verbose: boolean;
+	readonly #log: Log;
 
-	constructor(verbose: boolean) {
-		this.#verbose = verbose;
+	constructor(log: Log) {
+		this.#log = log;
 	}
 
 	public async getMigrator(): Promise<IMigrator> {
@@ -62,7 +63,7 @@ export class MySQLClient {
 	private async getOrCreateOrm(): Promise<MikroORM<MySqlDriver>> {
 		if (this.#orm === undefined) {
 			this.#orm = await MikroORM.init<MySqlDriver>({
-				verbose: this.#verbose,
+				verbose: this.#log === "verbose",
 				...databaseConfig,
 			});
 		}

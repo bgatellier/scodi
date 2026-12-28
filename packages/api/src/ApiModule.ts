@@ -3,6 +3,7 @@ import {
 	type Config,
 	type GenericReport,
 	getAnalysisValidationSchema,
+	type Log,
 	logger,
 	Module,
 	type ModuleAnalysisInterface,
@@ -26,12 +27,12 @@ declare module "fastify" {
 export class ApiModule extends Module implements ModuleServerInterface {
 	readonly #fastify: FastifyInstance;
 
-	constructor(moduleMetadata: ModuleMetadata, verbose: boolean) {
-		super(moduleMetadata, verbose);
+	constructor(moduleMetadata: ModuleMetadata, log: Log) {
+		super(moduleMetadata, log);
 
-		this.#fastify = this.#createFastifyInstance(verbose);
+		this.#fastify = this.#createFastifyInstance(log);
 
-		if (verbose) {
+		if (log === "verbose") {
 			logger.info(`${moduleMetadata.name} initialized.`);
 		}
 	}
@@ -59,9 +60,9 @@ export class ApiModule extends Module implements ModuleServerInterface {
 		return this.#fastify;
 	}
 
-	#createFastifyInstance(verbose: boolean): FastifyInstance {
+	#createFastifyInstance(log: Log): FastifyInstance {
 		return Fastify({
-			logger: verbose,
+			logger: log === "verbose",
 			ajv: {
 				customOptions: {
 					allErrors: true,

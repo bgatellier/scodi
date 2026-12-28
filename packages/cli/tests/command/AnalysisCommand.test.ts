@@ -1,4 +1,4 @@
-import type { ModuleMetadata } from "@scodi/common";
+import type { Log, ModuleMetadata } from "@scodi/common";
 import { type CAC, cac } from "cac";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import {
@@ -33,7 +33,7 @@ vi.mock("../../src/module/ModuleOrchestrator.js", () => ({
 // The explicit type parameters document the expected call signatures.
 const checkEnvMock = checkEnv as Mock<(paths: string[]) => Promise<void>>;
 const initializeModulesMock = initializeModules as Mock<
-	(map: Map<string, PackageJsonModule>, verbose: boolean) => Promise<unknown[]>
+	(map: Map<string, PackageJsonModule>, log: Log) => Promise<unknown[]>
 >;
 const migrateListenerDatabaseMock = migrateListenerDatabase as Mock<
 	(modules: unknown[]) => Promise<void>
@@ -48,7 +48,7 @@ const notifyListenerModulesMock = notifyListenerModules as Mock<
 const optionConfigInline = '{"url": "https://www.ipcc.ch"}';
 
 type SubcommandCallback = (
-	verbose: boolean,
+	log: Log,
 	config: unknown,
 	threshold: number | undefined,
 	listenerModulesMetadataMap: Map<string, PackageJsonModule>,
@@ -121,8 +121,8 @@ it("Create an analysis command", () => {
 
 	expect(cli.commands).toHaveLength(1);
 	expect(cli.matchedCommand?.name).toBe("analysis");
-	// cac applies the default value of the verbose option
-	expect(cli.options.verbose).toBe(false);
+	// cac applies the default value of the log option
+	expect(cli.options.log).toBe("normal");
 	// the config value is kept raw: it is parsed in the command action
 	expect(cli.options.config).toBe(optionConfigInline);
 });
@@ -140,7 +140,7 @@ it("Create an analysis command with the threshold option", () => {
 	);
 
 	expect(cli.matchedCommand?.name).toBe("analysis");
-	expect(cli.options.verbose).toBe(false);
+	expect(cli.options.log).toBe("normal");
 	expect(cli.options.config).toBe(optionConfigInline);
 	// cac converts numeric-looking values to numbers while parsing
 	expect(cli.options.threshold).toBe(83);
@@ -159,7 +159,7 @@ it("Create an analysis command with the --except-listeners option", () => {
 	);
 
 	expect(cli.matchedCommand?.name).toBe("analysis");
-	expect(cli.options.verbose).toBe(false);
+	expect(cli.options.log).toBe("normal");
 	expect(cli.options.exceptListeners).toBe("listener1");
 });
 
@@ -176,7 +176,7 @@ it("Create an analysis command with the --only-listeners option", () => {
 	);
 
 	expect(cli.matchedCommand?.name).toBe("analysis");
-	expect(cli.options.verbose).toBe(false);
+	expect(cli.options.log).toBe("normal");
 	expect(cli.options.onlyListeners).toBe("listener1");
 });
 
@@ -192,15 +192,16 @@ describe("analysis subcommand action", () => {
 				optionConfigInline,
 				"--threshold",
 				"83",
-				"--verbose",
+				"--log",
+				"verbose",
 			]),
 			{ run: false },
 		);
 		await cli.runMatchedCommand();
 
 		expect(callback).toHaveBeenCalledTimes(1);
-		const [verbose, config, threshold, listenerMap] = callback.mock.calls[0];
-		expect(verbose).toBe(true);
+		const [log, config, threshold, listenerMap] = callback.mock.calls[0];
+		expect(log).toBe("verbose");
 		expect(config).toEqual({ url: "https://www.ipcc.ch" });
 		expect(threshold).toBe(83);
 		expect([...listenerMap.keys()]).toEqual([
@@ -298,6 +299,27 @@ describe("analysis subcommand action", () => {
 		expect(callback).not.toHaveBeenCalled();
 	});
 
+	it("rejects with an InvalidArgumentError when the log is invalid", async () => {
+		const callback = vi.fn().mockResolvedValue(undefined);
+		const cli = createCli(callback);
+
+		cli.parse(
+			buildArgv([
+				"analysis",
+				"--config",
+				optionConfigInline,
+				"--log",
+				"invalid",
+			]),
+			{ run: false },
+		);
+
+		await expect(cli.runMatchedCommand()).rejects.toBeInstanceOf(
+			InvalidArgumentError,
+		);
+		expect(callback).not.toHaveBeenCalled();
+	});
+
 	it("rejects with an InvalidArgumentError when a listener id is unknown", async () => {
 		const callback = vi.fn().mockResolvedValue(undefined);
 		const cli = createCli(callback);
@@ -381,7 +403,7 @@ describe("createAnalysisSubcommandCallback", () => {
 			packageJsonModule,
 			modulePath,
 		);
-		await callback(true, { url: "https://www.ipcc.ch" }, 83, listenerMap);
+		await callback("verbose", { url: "https://www.ipcc.ch" }, 83, listenerMap);
 
 		// environment is checked for all modules
 		expect(checkEnvMock).toHaveBeenCalledWith([
@@ -393,9 +415,9 @@ describe("createAnalysisSubcommandCallback", () => {
 		// analysis module and listener modules are initialized
 		expect(initializeModulesMock).toHaveBeenCalledWith(
 			new Map([[modulePath, packageJsonModule]]),
-			true,
+			"verbose",
 		);
-		expect(initializeModulesMock).toHaveBeenCalledWith(listenerMap, true);
+		expect(initializeModulesMock).toHaveBeenCalledWith(listenerMap, "verbose");
 
 		// no listener module is a database listener, so no migration
 		expect(migrateListenerDatabaseMock).not.toHaveBeenCalled();
@@ -435,7 +457,7 @@ describe("createAnalysisSubcommandCallback", () => {
 			modulePath,
 		);
 		await callback(
-			false,
+			"normal",
 			{ url: "https://www.ipcc.ch" },
 			undefined,
 			listenerMap,

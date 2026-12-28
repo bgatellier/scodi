@@ -4,6 +4,7 @@ import {
 	getPuppeteerBrowserExecutablePath,
 	type LighthouseConfig,
 	type LighthouseReport,
+	type Log,
 } from "@scodi/common";
 import lighthouse from "lighthouse";
 import puppeteer from "puppeteer-core";
@@ -14,7 +15,7 @@ import { LighthouseError } from "../error/LighthouseError.js";
  */
 export async function requestResult(
 	conf: LighthouseConfig,
-	verbose: boolean,
+	log: Log,
 ): Promise<LighthouseReport["result"]> {
 	// Resolve the lighthouse directory with createRequire: a path relative to
 	// the current module would not point to the dependency once the package
@@ -22,7 +23,7 @@ export async function requestResult(
 	const executablePath = getPuppeteerBrowserExecutablePath(
 		dirname(createRequire(import.meta.url).resolve("lighthouse/package.json")),
 		LighthouseError,
-		verbose,
+		log,
 	);
 
 	const browser = await puppeteer.launch({
@@ -41,7 +42,7 @@ export async function requestResult(
 	try {
 		const runnerResult = await lighthouse(
 			conf.url,
-			{ output: "json", logLevel: verbose ? "info" : undefined },
+			{ output: "json", logLevel: log === "verbose" ? "info" : undefined },
 			conf.config,
 			page,
 		);

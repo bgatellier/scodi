@@ -1,9 +1,5 @@
 import type { Command } from "cac";
 
-export interface CommonOptions {
-	verbose: boolean;
-}
-
 /**
  * Definition of a CLI option, ready to be registered on a cac Command
  * with addOption().
@@ -28,10 +24,10 @@ export function addOption(
 	return command.option(option.rawName, option.description, option.config);
 }
 
-export function createVerboseOption(): CliOptionDefinition {
+export function createLogOption(): CliOptionDefinition {
 	return {
-		rawName: "-v, --verbose",
-		description: "Displays debug informations",
-		config: { default: false },
+		rawName: "-l, --log <log>",
+		description: "Log: verbose or normal",
+		config: { default: "normal" },
 	};
 }

@@ -3,6 +3,7 @@ import {
 	type Config,
 	type GenericReport,
 	InputError,
+	type Log,
 	type ModuleAnalysisInterface,
 	type ModuleListenerInterface,
 	type ModuleMetadata,
@@ -16,7 +17,7 @@ import { InvalidArgumentError } from "../../error/InvalidArgumentError.js";
 import { checkEnv, initializeModules } from "../../module/ModuleLoader.js";
 import { startServer } from "../../module/ModuleOrchestrator.js";
 import type { PackageJsonModule } from "../../module/PackageJson.js";
-import { addOption, createVerboseOption } from "../CommonOption.js";
+import { addOption, createLogOption } from "../CommonOption.js";
 import {
 	createCorsOption,
 	createPortOption,
@@ -26,7 +27,7 @@ import {
 } from "./ServerOption.js";
 
 type ServerSubcommandCallback = (
-	verbose: boolean,
+	log: Log,
 	port: number,
 	corsOptions: FastifyCorsOptions | undefined,
 ) => Promise<void>;
@@ -45,7 +46,7 @@ function prepareOptionsForValidation(
 			options.cors === undefined ? undefined : parseCorsOption(options.cors),
 		port:
 			options.port === undefined ? undefined : parsePortOption(options.port),
-		verbose: options.verbose === true,
+		log: options.log === undefined ? undefined : String(options.log),
 	} as ParsedServerInput;
 }
 
@@ -62,16 +63,16 @@ export const createServerSubcommand = (
 		`Starts the ${moduleMetadata.name} server`,
 	);
 
-	addOption(subcommand, createVerboseOption());
+	addOption(subcommand, createLogOption());
 	addOption(subcommand, createPortOption());
 	addOption(subcommand, createCorsOption());
 
 	subcommand.action(async (options: RawServerOptions) => {
 		try {
 			const unvalidatedInputs = prepareOptionsForValidation(options);
-			const { cors, port, verbose } = validateServerInput(unvalidatedInputs);
+			const { cors, port, log } = validateServerInput(unvalidatedInputs);
 
-			await callback(verbose, port, cors);
+			await callback(log, port, cors);
 		} catch (error) {
 			const e =
 				error instanceof InputError
@@ -98,7 +99,7 @@ export function createServerSubcommandCallback(
 	listenerModulesMetadataMap: Map<string, PackageJsonModule>,
 ): ServerSubcommandCallback {
 	return async (
-		verbose: boolean,
+		log: Log,
 		port: number,
 		cors: FastifyCorsOptions | undefined,
 	) => {
@@ -110,14 +111,14 @@ export function createServerSubcommandCallback(
 		// initialize the server, analysis and listeners modules
 		const analysisModules = await initializeModules<
 			ModuleAnalysisInterface<Config, GenericReport<Result>>
-		>(analysisModulesMetadataMap, verbose);
+		>(analysisModulesMetadataMap, log);
 		const listenerModules = await initializeModules<ModuleListenerInterface>(
 			listenerModulesMetadataMap,
-			verbose,
+			log,
 		);
 		const serverModules = await initializeModules<ModuleServerInterface>(
 			new Map([[modulePath, packageJsonModule]]),
-			verbose,
+			log,
 		);
 
 		await startServer(

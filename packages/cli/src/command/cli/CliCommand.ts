@@ -17,13 +17,13 @@ import {
 /**
  * Create the cac instance.
  * Set the CLI version to match the one defined in the package.json file.
- * The version flags are "-V, --version" (like commander did by default):
- * the cac default "-v" would conflict with the "-v, --verbose" option.
+ * The default cac version flags ("-v, --version") are kept: the log
+ * option uses "-l" since "-v" is taken by the version flag.
  */
 function createCli(): CAC {
 	const cli = cac("scodi");
 
-	cli.version(ownPackageJson.version ?? "", "-V, --version");
+	cli.version(ownPackageJson.version ?? "");
 	cli.help();
 
 	return cli;

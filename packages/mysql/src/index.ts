@@ -1,9 +1,9 @@
-import type { ModuleIndex, ModuleMetadata } from "@scodi/common";
+import type { Log, ModuleIndex, ModuleMetadata } from "@scodi/common";
 import { MySQLModule } from "./MySQLModule.js";
 
 export const initialize: ModuleIndex["initialize"] = (
 	moduleMetadata: ModuleMetadata,
-	verbose: boolean,
+	log: Log,
 ) => {
-	return new MySQLModule(moduleMetadata, verbose);
+	return new MySQLModule(moduleMetadata, log);
 };

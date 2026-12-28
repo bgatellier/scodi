@@ -1,7 +1,9 @@
+import type { Log } from "../logger/Log.js";
+
 export interface ParsedCommonInput {
-	verbose: boolean;
+	log: Log;
 }
 
 export interface ValidatedCommonInput {
-	verbose: boolean;
+	log: Log;
 }

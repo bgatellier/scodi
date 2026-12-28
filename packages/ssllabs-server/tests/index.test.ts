@@ -14,12 +14,12 @@ const MODULE_METADATA: ModuleMetadata = {
 
 describe("initialize", () => {
 	it("returns a SsllabsServerModule built from the metadata", () => {
-		const module = initialize(MODULE_METADATA, false);
+		const module = initialize(MODULE_METADATA, "normal");
 
 		expect(module).toBeInstanceOf(SsllabsServerModule);
 		expect(module.id).toBe(MODULE_METADATA.id);
 		expect(module.name).toBe(MODULE_METADATA.name);
 		expect(module.service).toEqual(MODULE_METADATA.service);
-		expect(module.verbose).toBe(false);
+		expect(module.log).toBe("normal");
 	});
 });
