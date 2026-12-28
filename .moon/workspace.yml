@@ -1,4 +1,8 @@
 projects:
+# Root-level project (workspace-wide tasks like deadcode). Only a matched moon
+# configuration file creates it; the id is set explicitly in moon.yml to avoid
+# colliding with the docker/scodi project (both would derive "scodi").
+- moon.yml
 - packages/@types/*/moon.yml
 - packages/*/moon.yml
 - docker/*/moon.yml

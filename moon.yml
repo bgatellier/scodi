@@ -1,0 +1,20 @@
+# Root-level project: workspace-wide tasks that must run once for the whole
+# monorepo, not once per package.
+id: root
+
+tasks:
+  deadcode:
+    # Knip reports unused files, exports and dependencies. It loads the whole
+    # pnpm monorepo (configured in knip.jsonc at the workspace root), so it
+    # runs once from the workspace root with every package built: plugin
+    # config files it loads (e.g. mysql's mikro-orm.config.ts) import
+    # @scodi/common, which resolves through common's built lib/ output.
+    command: knip
+    args:
+    - --no-progress
+    deps:
+    # Every package tagged `package` must be built before knip runs.
+    - '#package:build'
+    options:
+      runFromWorkspaceRoot: true
+      cache: false

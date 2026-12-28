@@ -47,7 +47,8 @@ report entities) affects every other package.
 ## Commands
 
 Run from the repository root. Task definitions live in
-[.moon/tasks/package.yml](.moon/tasks/package.yml).
+[.moon/tasks/package.yml](.moon/tasks/package.yml) (package tasks) and
+[moon.yml](moon.yml) (root-level tasks).
 
 | Command | Action |
 |---------|--------|
@@ -55,6 +56,7 @@ Run from the repository root. Task definitions live in
 | `moon run <pkg>:build` | Build one package |
 | `moon run :check` | Biome lint + format check |
 | `moon run :compile` | Type-check without emitting |
+| `moon run :deadcode` | Knip dead code check (unused files, exports, dependencies), run once at the workspace root; config in `knip.jsonc` |
 | `moon run :test` | Run all tests |
 | `moon run <pkg>:test` | Run one package's tests |
 | `moon run <pkg>:test -- <file>` | Run a single test file (args pass through to `vitest run`) |
