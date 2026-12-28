@@ -20,6 +20,10 @@ class OwnPropertyAnalysisModule extends Module {
 	startAnalysis = () => Promise.resolve(null);
 }
 
+class NotCallableAnalysisModule extends Module {
+	startAnalysis = "not a function";
+}
+
 class PlainModule extends Module {}
 
 describe("isModuleAnalysis", () => {
@@ -33,6 +37,12 @@ describe("isModuleAnalysis", () => {
 		expect(
 			isModuleAnalysis(new OwnPropertyAnalysisModule(moduleMetadata, "normal")),
 		).toBe(true);
+	});
+
+	it("returns false when startAnalysis is defined but not callable", () => {
+		expect(
+			isModuleAnalysis(new NotCallableAnalysisModule(moduleMetadata, "normal")),
+		).toBe(false);
 	});
 
 	it("returns false when the module does not define startAnalysis", () => {

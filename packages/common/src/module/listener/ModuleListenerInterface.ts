@@ -10,17 +10,14 @@ export interface ModuleListenerInterface extends Module {
 }
 
 /**
- * Constructor interface signature
- * @see {@link https://www.typescriptlang.org/docs/handbook/interfaces.html#difference-between-the-static-and-instance-sides-of-classes}
- */
-export type ModuleListener = new () => ModuleListenerInterface;
-
-/**
  * Checks if a package is a listener one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
 export function isModuleListener(
 	module: Module,
 ): module is ModuleListenerInterface {
-	return (module as ModuleListenerInterface).notifyAnalysisDone !== undefined;
+	return (
+		"notifyAnalysisDone" in module &&
+		typeof module.notifyAnalysisDone === "function"
+	);
 }

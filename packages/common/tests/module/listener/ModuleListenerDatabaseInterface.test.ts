@@ -45,6 +45,14 @@ class OnlyRunPendingMigrationsModule extends Module {
 	}
 }
 
+class NotCallableDatabaseListenerModule extends Module {
+	hasPendingMigrations = "not a function";
+
+	runPendingMigrations() {
+		return Promise.resolve();
+	}
+}
+
 class PlainModule extends Module {}
 
 describe("isModuleListenerDatabase", () => {
@@ -76,6 +84,14 @@ describe("isModuleListenerDatabase", () => {
 		expect(
 			isModuleListenerDatabase(
 				new OnlyRunPendingMigrationsModule(moduleMetadata, "normal"),
+			),
+		).toBe(false);
+	});
+
+	it("returns false when a migration method is defined but not callable", () => {
+		expect(
+			isModuleListenerDatabase(
+				new NotCallableDatabaseListenerModule(moduleMetadata, "normal"),
 			),
 		).toBe(false);
 	});
