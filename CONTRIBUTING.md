@@ -35,7 +35,7 @@ Before making a new contribution, please check [the issues](https://github.com/b
 ### Code your enhancements
 
 1. Checkout the newly created branch
-2. Code your enhancements. If your enhancement is about creating a new module, you will find some help with [the dedicated documentation](docs/CREATE_NEW_MODULE.md).
+2. Code your enhancements. If your enhancement is about creating a new package, you will find some help with [the dedicated documentation](docs/CREATE_NEW_PACKAGE.md).
 
 ### Test your enhancements
 
@@ -79,7 +79,7 @@ To do so, you have to:
     pnpm exec scodi -h
     ```
 
-    Example of a CLI command using the _Scodi Lighthouse_ module:
+    Example of a CLI command using the _Scodi Lighthouse_ package:
 
     ```shell
     pnpm exec scodi lighthouse --config '{"url": "https://www.ipcc.ch/"}'

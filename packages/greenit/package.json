@@ -4,8 +4,7 @@
   "description": "Analyses URLs with GreenIT Analysis",
   "keywords": [
     "greenit",
-    "ecoindex",
-    "ecometer"
+    "ecoindex"
   ],
   "homepage": "https://github.com/bgatellier/scodi",
   "bugs": {

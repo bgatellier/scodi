@@ -24,8 +24,8 @@ const ENV_DEFAULT_VALUES_NAME = ".env.default";
 const ENV_VALIDATION_SCHEMA_NAME = "lib/envSchema.js";
 
 /**
- * Load the installed modules metadata:
- * 1. get the absolute paths of the installed Scodi modules
+ * Load the installed package metadata:
+ * 1. get the absolute paths of the installed Scodi packages
  * 2. loads the package.json file
  */
 export async function loadModulesMetadata(
@@ -41,8 +41,6 @@ export async function loadModulesMetadata(
 	const listenerModulesMap = new Map<string, PackageJsonModule>();
 	const serverModulesMap = new Map<string, PackageJsonModule>();
 
-	// as modulesPaths and modules are ordered identically,
-	// we could use the index to construct the Map objects
 	modulesPaths.forEach((modulePath, index) => {
 		const moduleMetadata = modulesMetadata[index];
 
@@ -54,7 +52,6 @@ export async function loadModulesMetadata(
 		) {
 			listenerModulesMap.set(modulePath, moduleMetadata);
 		} else {
-			// moduleMetadata.scodi.type === "server
 			serverModulesMap.set(modulePath, moduleMetadata);
 		}
 	});
@@ -81,7 +78,7 @@ export async function loadFiles(
  * Check the environment variables:
  * 1. set default values
  * 2. validate the variables against the valibot schema exported as `envSchema`
- *    by each module from ENV_VALIDATION_SCHEMA_NAME
+ *    by each package from ENV_VALIDATION_SCHEMA_NAME
  */
 export async function checkEnv(modulesPaths: string[]): Promise<void> {
 	modulesPaths.forEach((modulePath, _index) => {
@@ -91,7 +88,6 @@ export async function checkEnv(modulesPaths: string[]): Promise<void> {
 		}
 	});
 
-	// local to the call: validation issues must not leak into the next call
 	const issues: v.BaseIssue<unknown>[] = [];
 
 	for (const modulePath of modulesPaths) {
@@ -100,8 +96,6 @@ export async function checkEnv(modulesPaths: string[]): Promise<void> {
 			continue;
 		}
 
-		// The ?t= query parameter busts Node's ESM module cache, ensuring a fresh
-		// import on each call (e.g. in watch mode or across test runs).
 		const schemaModule = (await import(`${schemaPath}?t=${Date.now()}`)) as {
 			envSchema?: v.GenericSchema;
 		};
@@ -155,16 +149,14 @@ export async function initializeModules<M extends Module>(
 		);
 	}
 
-	// as Promise.all() keeps the order, the arrays paths, metadatas, promises and modules have all the exact same indexation
 	return moduleIndexes.map(
 		(moduleIndex, i) => moduleIndex.initialize(metadatas[i], log) as M,
 	);
 }
 
 /**
- * Retrieve the paths of @scodi/* modules, except -cli and -common.
- * (Scodi Common must not be installed as an npm package, but who knows ¯\_(ツ)_/¯)
- * paths are guessed according to the content of the package.json
+ * Retrieve the paths of @scodi/* packages, except -cli and -common.
+ * Paths are guessed according to the content of the package.json.
  */
 async function getPaths(cwd: string): Promise<string[]> {
 	const pattern = new RegExp(`^${PACKAGE_PREFIX}(?!cli|common)`);
@@ -174,13 +166,10 @@ async function getPaths(cwd: string): Promise<string[]> {
 	})) as { default: PackageJson };
 	const packageJson = moduleIndex.default;
 
-	// list the modules according to the given pattern
-	// look into the 'dependencies' and 'devDependencies' keys
 	const modulesNames: string[] = [];
 
 	if (undefined !== packageJson.dependencies) {
 		Object.keys(packageJson.dependencies)
-			// add the module name to the list if it is not already there and matches the pattern
 			.filter(
 				(moduleName) =>
 					-1 === modulesNames.indexOf(moduleName) && pattern.test(moduleName),
@@ -191,7 +180,6 @@ async function getPaths(cwd: string): Promise<string[]> {
 	}
 	if (undefined !== packageJson.devDependencies) {
 		Object.keys(packageJson.devDependencies)
-			// add the module name to the list if it is not already there and matches the pattern
 			.filter(
 				(moduleName) =>
 					-1 === modulesNames.indexOf(moduleName) && pattern.test(moduleName),
@@ -201,7 +189,6 @@ async function getPaths(cwd: string): Promise<string[]> {
 			});
 	}
 
-	// list the absolute path of each modules
 	const paths = modulesNames.map(
 		(moduleName: string) => `${cwd}/node_modules/${moduleName}/`,
 	);

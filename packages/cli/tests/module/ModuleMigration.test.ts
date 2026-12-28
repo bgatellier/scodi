@@ -65,7 +65,6 @@ describe("migrateListenerDatabase", () => {
 		expect(spinnerMock.start).toHaveBeenCalledWith(
 			expect.stringContaining("Update the databases"),
 		);
-		// every module runs its migrations, not only the pending ones
 		expect(pendingModule.runPendingMigrations).toHaveBeenCalled();
 		expect(upToDateModule.runPendingMigrations).toHaveBeenCalled();
 		expect(spinnerMock.succeed).toHaveBeenCalledWith(
@@ -121,7 +120,6 @@ describe("migrateListenerDatabase", () => {
 		expect(spinnerMock.fail).toHaveBeenCalledWith(
 			expect.stringContaining("failed"),
 		);
-		// no reason should be included for non-Error non-string values
 		const failCalls = spinnerMock.fail.mock.calls;
 		expect(failCalls[0][0]).not.toContain("Reason");
 	});

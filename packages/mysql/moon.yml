@@ -1,5 +1,3 @@
-$schema: ../../.moon/cache/schemas/project.json
-
 language: typescript
 project:
   description: Store the results of analysis into a MySQL database

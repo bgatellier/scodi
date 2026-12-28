@@ -61,7 +61,6 @@ describe("Client", () => {
 	it("Analyze with a response that does not match the expected schema", async () => {
 		vi.mocked(Request.post).mockResolvedValueOnce({
 			error: null,
-			// grade, score, scanned_at and details_url are missing
 		});
 
 		const client = new Client();

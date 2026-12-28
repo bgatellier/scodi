@@ -3,8 +3,6 @@ import { parseGreenITDate } from "../src/api/parseGreenITDate.js";
 
 describe("parseGreenITDate", () => {
 	it("parses a fr date (DD/MM/YYYY, 24h time)", () => {
-		// 09/02/2023 in fr is the 9th of February, not September 2nd as
-		// new Date("09/02/2023 23:32:57") would read it
 		expect(parseGreenITDate("09/02/2023 23:32:57", "fr")?.getTime()).toBe(
 			new Date(2023, 1, 9, 23, 32, 57).getTime(),
 		);
@@ -35,8 +33,6 @@ describe("parseGreenITDate", () => {
 	});
 
 	it("returns null when the date does not match the language format", () => {
-		// a fr-formatted date cannot be verified against the en format:
-		// padding and 24h time do not round-trip
 		expect(parseGreenITDate("09/02/2023 23:32:57", "en")).toBeNull();
 	});
 

@@ -7,10 +7,6 @@ import type { CliOptionDefinition } from "../CommonOption.js";
 
 /**
  * Options as received by the command action, before parsing.
- *
- * cac parses the argv with mri, which converts numeric-looking values
- * to numbers: the values are therefore typed as unknown and are parsed
- * by the parse functions below, in the command action.
  */
 export interface RawAnalysisOptions {
 	log?: unknown;
@@ -20,9 +16,6 @@ export interface RawAnalysisOptions {
 	onlyListeners?: unknown;
 }
 
-// the keys are used to create the options names:
-// - options long names: keys names
-// - options short names: first letter of the keys names
 const ANALYSIS_OPTIONS: {
 	[key in keyof Omit<RawAnalysisOptions, "log">]-?: string;
 } = {
@@ -42,7 +35,6 @@ function parseConfig(config: string): JsonValue {
  * Additional JSON schema validation is done in a dedicated validation process.
  */
 export function parseConfigOption(value: unknown): JsonValue {
-	// cac may have converted a numeric-looking value to a number
 	const config = String(value);
 
 	try {
@@ -51,7 +43,6 @@ export function parseConfigOption(value: unknown): JsonValue {
 		return parseConfig(configStringified);
 	} catch (error) {
 		if (isErrnoException(error)) {
-			// triggered if the file cannot be read (e.g. invalid path)
 			try {
 				return parseConfig(config);
 			} catch (_error) {

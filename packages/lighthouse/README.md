@@ -1,6 +1,6 @@
 # Description
 
-_Scodi Lighthouse_ is an _analysis_ module of _Scodi_, which analyses URLs with _[Google Lighthouse](https://developers.google.com/web/tools/lighthouse/)_.
+_Scodi Lighthouse_ is an _analysis_ package of _Scodi_, which analyses URLs with _[Google Lighthouse](https://developers.google.com/web/tools/lighthouse/)_.
 
 Read more about [the description and design of _Scodi_](https://github.com/bgatellier/scodi#readme).
 

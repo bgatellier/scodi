@@ -2,10 +2,6 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { ObservatoryScanSchema } from "../../../src/report/observatory/model/ObservatoryScan.js";
 
-/**
- * Example success response from the Observatory API v2 documentation.
- * @see {@link https://github.com/mdn/mdn-http-observatory/tree/main?tab=readme-ov-file#result}
- */
 const SUCCESS_RESPONSE = {
 	id: 77666718,
 	details_url:

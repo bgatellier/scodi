@@ -1,9 +1,5 @@
 import * as v from "valibot";
 
-/**
- * Possible grades of a scan
- * @see {@link https://developer.mozilla.org/en-US/observatory/docs/tests_and_scoring#grading_chart}
- */
 export const ObservatoryScanGradeSchema = v.picklist([
 	"A+",
 	"A",

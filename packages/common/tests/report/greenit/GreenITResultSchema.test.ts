@@ -2,14 +2,6 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { GreenITResultSchema } from "../../../src/report/greenit/GreenITResult.js";
 
-/**
- * Result built from a real report of greenit-analysis-cli (trimmed from its
- * tests/commands/reference reports): the KPI properties of the first action
- * spread with the general properties, as the client builds it. Note that
- * real best practice entries often omit complianceLevel, and that actions
- * hold fields (name, entries, dataEntries) unknown to the hand-maintained
- * declaration file.
- */
 const REAL_RESULT = {
 	url: "https://collectif.greenit.fr/",
 	domSize: 465,
@@ -39,13 +31,11 @@ const REAL_RESULT = {
 			complianceLevel: "C",
 			comment: "1 erreur(s) javascript",
 		},
-		// real entries frequently omit complianceLevel
 		DontResizeImageInBrowser: {
 			imgAnalysed: {},
 			comment: "0 image(s) retaillée(s) dans le navigateur",
 		},
 	},
-	// unknown field, preserved
 	name: "Chargement de la page",
 	success: true,
 	nbBestPracticesToCorrect: 0,

@@ -34,7 +34,6 @@ export class Client {
 	}
 
 	public async getResult(): Promise<SsllabsServerResult> {
-		// avoid starting a new analysis instead of requesting the results
 		if ("string" === typeof this.#conf.startNew) {
 			delete this.#conf.startNew;
 		}
@@ -43,8 +42,6 @@ export class Client {
 	}
 
 	#generateApiUrl(path: string): string {
-		// undefined options are omitted: the API treats an absent parameter
-		// as "not set", while an empty one ("publish=") may not
 		const query = stringify(
 			Object.fromEntries(
 				Object.entries({

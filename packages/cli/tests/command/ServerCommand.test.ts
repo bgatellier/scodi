@@ -20,7 +20,6 @@ vi.mock("../../src/module/ModuleOrchestrator.js", () => ({
 	startServer: vi.fn(),
 }));
 
-// Single casts (not "as unknown as"): Mock<T> extends T, so the cast is safe.
 const checkEnvMock = checkEnv as Mock<(paths: string[]) => Promise<void>>;
 const initializeModulesMock = initializeModules as Mock<
 	(map: Map<string, PackageJsonModule>, log: Log) => Promise<unknown[]>
@@ -64,11 +63,8 @@ it("Create a server command", () => {
 
 	expect(cli.commands).toHaveLength(1);
 	expect(cli.matchedCommand?.name).toBe(moduleMetadata.id);
-	// cac applies the default value of the log option
 	expect(cli.options.log).toBe("normal");
-	// cac converts numeric-looking values to numbers while parsing
 	expect(cli.options.port).toBe(3000);
-	// the cors value is kept raw: it is parsed in the command action
 	expect(cli.options.cors).toBe(optionCors);
 });
 
@@ -195,13 +191,11 @@ describe("createServerSubcommandCallback", () => {
 		);
 		await callback("verbose", 3000, { origin: "http://127.0.0.1:8080/" });
 
-		// the environment is checked for the server module and the analysis modules
 		expect(checkEnvMock).toHaveBeenCalledWith([
 			serverModulePath,
 			analysisModulePath,
 		]);
 
-		// all three module groups are initialized
 		expect(initializeModulesMock).toHaveBeenCalledWith(analysisMap, "verbose");
 		expect(initializeModulesMock).toHaveBeenCalledWith(listenerMap, "verbose");
 		expect(initializeModulesMock).toHaveBeenCalledWith(
@@ -209,7 +203,6 @@ describe("createServerSubcommandCallback", () => {
 			"verbose",
 		);
 
-		// the server is started with all modules and the given options
 		expect(startServerMock).toHaveBeenCalledWith(
 			serverModuleInstance,
 			[analysisModuleInstance],

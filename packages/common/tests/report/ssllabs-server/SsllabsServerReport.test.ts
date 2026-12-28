@@ -133,7 +133,6 @@ describe("SsllabsServerReport", () => {
 				80,
 			).isThresholdReached(),
 		).toBe(true);
-		// grade A normalizes to 90: a threshold equal to the grade is reached
 		expect(
 			createReport(
 				[generateMockEndpoint(SsllabsServerGrade.A)],

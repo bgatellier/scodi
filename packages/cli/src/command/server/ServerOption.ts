@@ -4,10 +4,6 @@ import type { CliOptionDefinition } from "../CommonOption.js";
 
 /**
  * Options as received by the command action, before parsing.
- *
- * cac parses the argv with mri, which converts numeric-looking values
- * to numbers: the values are therefore typed as unknown and are parsed
- * by the parse functions below, in the command action.
  */
 export interface RawServerOptions {
 	log?: unknown;
@@ -15,9 +11,6 @@ export interface RawServerOptions {
 	cors?: unknown;
 }
 
-// the keys are used to create the options names:
-// - options long names: keys names
-// - options short names: first letter of the keys names
 const SERVER_OPTIONS: {
 	[key in keyof Omit<RawServerOptions, "log">]-?: string;
 } = {

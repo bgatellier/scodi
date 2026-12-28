@@ -11,7 +11,7 @@ const moduleMetadata: ModuleMetadata = {
 };
 
 /**
- * Real modules implement the interface methods as class methods,
+ * Real package classes implement the interface methods as class methods,
  * i.e. on the prototype, not as own properties.
  */
 class DatabaseListenerModule extends Module {
@@ -25,7 +25,7 @@ class DatabaseListenerModule extends Module {
 }
 
 /**
- * Some modules may assign the methods as own properties in the constructor.
+ * Some package classes may assign the methods as own properties in the constructor.
  * The type guard must detect both cases.
  */
 class OwnPropertyDatabaseListenerModule extends Module {

@@ -14,13 +14,6 @@ vi.mock("node:child_process", async (importOriginal) => {
 
 class CustomError extends Error {}
 
-/**
- * Build a spawnSync result the way the real one behaves:
- * - error is only set when the process cannot be spawned at all
- *   (then status is null),
- * - a script failure shows up as a non-zero status with the stack
- *   trace in stderr, and no error field.
- */
 const spawnResult = (
 	stdout: string,
 	options: { status?: number | null; stderr?: string; error?: Error } = {},
@@ -97,8 +90,6 @@ describe("getPuppeteerBrowserExecutablePath", () => {
 	});
 
 	it("throws the given error class with the stderr output when the command exits with a non-zero status", () => {
-		// the realistic failure: the -e script throws because
-		// require('puppeteer') cannot be resolved from nodeModulesCwd
 		vi.mocked(spawnSync).mockReturnValue(
 			spawnResult("", {
 				status: 1,

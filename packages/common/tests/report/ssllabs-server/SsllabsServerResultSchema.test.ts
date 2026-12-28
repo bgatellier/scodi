@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import { SsllabsServerStatus } from "../../../src/report/ssllabs-server/enum/SsllabsServerStatus.js";
 import { SsllabsServerResultSchema } from "../../../src/report/ssllabs-server/model/SsllabsServerResult.js";
 
-/**
- * Real responses captured from https://api.ssllabs.com/api/v3/analyze, one
- * per status shape the API produces. They guard the schema against drifting
- * away from the actual API.
- */
 const REAL_RESPONSES: [string, unknown][] = [
 	[
 		"DNS",

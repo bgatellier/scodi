@@ -10,20 +10,12 @@ const moduleMetadata: ModuleMetadata = {
 	type: "listener",
 };
 
-/**
- * Real modules implement the interface methods as class methods,
- * i.e. on the prototype, not as own properties.
- */
 class ListenerModule extends Module {
 	notifyAnalysisDone() {
 		return Promise.resolve(null);
 	}
 }
 
-/**
- * Some modules may assign the method as an own property in the constructor.
- * The type guard must detect both cases.
- */
 class OwnPropertyListenerModule extends Module {
 	notifyAnalysisDone = () => Promise.resolve(null);
 }

@@ -3,7 +3,7 @@ import type { Result } from "../../report/Result.js";
 import type { Module } from "../Module.js";
 
 /**
- * Define an Listener module.
+ * Define a listener package.
  */
 export interface ModuleListenerInterface extends Module {
 	notifyAnalysisDone(report: GenericReport<Result>): Promise<unknown>;
@@ -16,7 +16,7 @@ export interface ModuleListenerInterface extends Module {
 export type ModuleListener = new () => ModuleListenerInterface;
 
 /**
- * Checks if a module is a Listener one.
+ * Checks if a package is a listener one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
 export function isModuleListener(

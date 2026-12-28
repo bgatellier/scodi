@@ -1,10 +1,6 @@
 import type { ModuleListenerDatabaseInterface } from "@scodi/common";
 import ora from "ora";
 
-/**
- * Migrate the database of every database listener module to their latest version.
- * Migrate only the databases that require migrations.
- */
 export async function migrateListenerDatabase(
 	listenerDatabaseModules: ModuleListenerDatabaseInterface[],
 ): Promise<void> {

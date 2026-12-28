@@ -4,11 +4,6 @@ const BASE_HEADER: Record<"Content-Type", string> = {
 	"Content-Type": "application/json",
 };
 
-/**
- * The response body is returned unvalidated: callers are responsible for
- * validating it against the schema of the API they query.
- * @throws if the response status is not 2xx
- */
 export async function get(url: string): Promise<unknown> {
 	const response = await fetch(url, {
 		method: "GET",
@@ -24,11 +19,6 @@ export async function get(url: string): Promise<unknown> {
 	return response.json();
 }
 
-/**
- * The response body is returned unvalidated: callers are responsible for
- * validating it against the schema of the API they query.
- * @throws if the response status is not 2xx
- */
 export async function post(
 	url: string,
 	body: ParsedUrlQueryInput = {},

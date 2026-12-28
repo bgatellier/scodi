@@ -1,10 +1,5 @@
 import * as v from "valibot";
 
-/**
- * A single best practice entry. Every field is optional: real reports omit
- * most of them (e.g. complianceLevel is absent from most entries), and the
- * set of fields varies between entries.
- */
 const BestPracticeSchema = v.looseObject({
 	complianceLevel: v.optional(v.string()),
 	comment: v.optional(v.string()),
@@ -16,10 +11,6 @@ const BestPracticeSchema = v.looseObject({
 	imagesResizedInBrowserNumber: v.optional(v.number()),
 });
 
-/**
- * Best practices of an action. Keys are optional: the set of rules evolves
- * between versions of greenit-analysis-cli. Unknown rules are preserved.
- */
 const BestPracticesSchema = v.looseObject({
 	AddExpiresOrCacheControlHeaders: v.optional(BestPracticeSchema),
 	CompressHttp: v.optional(BestPracticeSchema),
@@ -47,21 +38,6 @@ const BestPracticesSchema = v.looseObject({
 	UseStandardTypefaces: v.optional(BestPracticeSchema),
 });
 
-/**
- * Validate a GreenIT analysis result as consumed by Scodi: the general
- * properties picked by the client, and the KPI properties spread from the
- * first action of the first page.
- *
- * Required fields are the ones Scodi reads (url and date for the module,
- * grade and ecoIndex for the report) plus the general properties the client
- * deliberately copies. The other KPI fields are validated when present.
- * Unknown fields are preserved so additive changes of greenit-analysis-cli
- * keep flowing through.
- *
- * Field types follow the real reports produced by greenit-analysis-cli
- * (see its tests/commands/reference reports), not the hand-maintained
- * declaration file, which does not match them.
- */
 export const GreenITResultSchema = v.looseObject({
 	success: v.boolean(),
 	nbBestPracticesToCorrect: v.number(),

@@ -1,7 +1,7 @@
 name: scodi-db
 
 # MySQL database for the docker local tests, modeled on test/compose.yaml.
-# The @scodi/mysql listener module stores the analysis results in it.
+# The @scodi/mysql listener package stores the analysis results in it.
 # Start it with `moon run db:up`.
 
 services:

@@ -3,10 +3,6 @@ import { logger } from "../../../src/logger/logger.js";
 import { LighthouseReport } from "../../../src/report/lighthouse/LighthouseReport.js";
 import type { LighthouseResult } from "../../../src/report/lighthouse/LighthouseResult.js";
 
-/**
- * Minimal Lighthouse result: only the categories are read by the report.
- * The full lighthouse Result type is not built, hence the cast.
- */
 const createResult = (
 	categories: Record<string, { score: number | null }>,
 ): LighthouseResult => ({ categories }) as unknown as LighthouseResult;
@@ -55,8 +51,6 @@ describe("LighthouseReport", () => {
 			}),
 		);
 
-		// (1 + 1 + 0) / 3 = 0.666..., which normalizes to 66.666...
-		// and is rounded to an integer
 		expect(report.normalizedGrade).toBe(67);
 		expect(report.grade).toBe("67");
 	});
@@ -75,7 +69,6 @@ describe("LighthouseReport", () => {
 		expect(warnSpy).toHaveBeenCalledWith(
 			"Some Lighthouse categories does not have a score. Consequently, they will not be taken into account for the computation of the average score.",
 		);
-		// (1 + 0.5) / 3 categories = 0.5
 		expect(report.normalizedGrade).toBe(50);
 	});
 
