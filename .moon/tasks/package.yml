@@ -1,4 +1,4 @@
-# Tasks for npm packages (tsc, vitest, biome...).
+# Tasks for npm packages (tsc, vitest...).
 inheritedBy:
   tag: package
 
@@ -26,10 +26,6 @@ tasks:
     - /tsconfig.options.json
     outputs:
     - lib
-  check:
-    command: biome check
-    options:
-      runFromWorkspaceRoot: true
   test:
     command: vitest run
     deps:

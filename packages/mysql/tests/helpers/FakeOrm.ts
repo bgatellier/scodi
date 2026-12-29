@@ -27,7 +27,7 @@ export const upMock = vi.fn(
 );
 export const forkMock = vi.fn((): SqlEntityManager => fakeEm);
 
-export const fakeEm = {
+const fakeEm = {
 	fork: forkMock,
 	findOne: findOneMock,
 	persist: persistMock,
@@ -39,7 +39,7 @@ export const fakeMigrator = {
 	up: upMock,
 } as unknown as IMigrator;
 
-export const fakeOrm = {
+const fakeOrm = {
 	em: fakeEm,
 	migrator: fakeMigrator,
 	close: closeMock,

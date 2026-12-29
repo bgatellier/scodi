@@ -13,21 +13,17 @@ export interface ModuleAnalysisInterface<
 }
 
 /**
- * Constructor interface signature
- * @see {@link https://www.typescriptlang.org/docs/handbook/interfaces.html#difference-between-the-static-and-instance-sides-of-classes}
- */
-export type ModuleAnalysis<
-	C extends Config,
-	R extends GenericReport<Result>,
-> = new () => ModuleAnalysisInterface<C, R>;
-
-/**
  * Checks if a package is an analysis one.
+ *
+ * Only the callability of `startAnalysis` can be checked at runtime: the
+ * config and report types are erased, so the module is narrowed to the widest
+ * instantiation rather than to caller-chosen generics.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
-export function isModuleAnalysis<
-	C extends Config,
-	R extends GenericReport<Result>,
->(module: Module): module is ModuleAnalysisInterface<C, R> {
-	return (module as ModuleAnalysisInterface<C, R>).startAnalysis !== undefined;
+export function isModuleAnalysis(
+	module: Module,
+): module is ModuleAnalysisInterface<Config, GenericReport<Result>> {
+	return (
+		"startAnalysis" in module && typeof module.startAnalysis === "function"
+	);
 }

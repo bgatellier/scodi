@@ -4,8 +4,9 @@ tags:
 - package
 workspace:
   inheritedTasks:
-    # Inherits the shared tasks (tag `package`) but narrows them to `check`
-    # only: this package only ships .d.ts files, with no build output or tests.
-    include:
-    - check
+    # Inherit nothing: this package only ships .d.ts files, with no build
+    # output or tests. Its files are linted by the root-level `check` task
+    # (biome.jsonc includes **/*.d.ts). An empty include list is deliberate —
+    # do not remove it, or every shared package task becomes inherited here.
+    include: []
 layer: library

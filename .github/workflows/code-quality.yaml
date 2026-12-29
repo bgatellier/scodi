@@ -4,14 +4,19 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+defaults:
+  run:
+    shell: bash
+
+env:
+  # disable browser download on puppeteer install. see https://pptr.dev/api/puppeteer.configuration
+  PUPPETEER_SKIP_DOWNLOAD: true
+
 jobs:
   check:
     name: 🧹 Lint & format
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    defaults:
-      run:
-        shell: bash
 
     steps:
       - name: Checkout code
@@ -19,24 +24,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       - name: Lint & format
         run: moon ci :check
-        env:
-          # disable browser download on puppeteer install. see https://pptr.dev/api/puppeteer.configuration
-          PUPPETEER_SKIP_DOWNLOAD: true
 
   compile:
     name: 🔍 Compile
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    defaults:
-      run:
-        shell: bash
 
     steps:
       - name: Checkout code
@@ -44,24 +41,33 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       - name: Compile
         run: moon ci :compile
-        env:
-          # disable browser download on puppeteer install. see https://pptr.dev/api/puppeteer.configuration
-          PUPPETEER_SKIP_DOWNLOAD: true
+
+  deadcode:
+    name: 💀 Dead code
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
+
+      - name: Dead code
+        run: moon ci :deadcode
 
   build:
     name: 📦 Build
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    defaults:
-      run:
-        shell: bash
 
     steps:
       - name: Checkout code
@@ -69,10 +75,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       - name: Build
         # --downstream none: moon ci also runs the target's dependents by default,

@@ -20,6 +20,10 @@ class OwnPropertyServerModule extends Module {
 	createServer = () => Promise.resolve(null);
 }
 
+class NotCallableServerModule extends Module {
+	createServer = "not a function";
+}
+
 class PlainModule extends Module {}
 
 describe("isModuleServer", () => {
@@ -33,6 +37,12 @@ describe("isModuleServer", () => {
 		expect(
 			isModuleServer(new OwnPropertyServerModule(moduleMetadata, "normal")),
 		).toBe(true);
+	});
+
+	it("returns false when createServer is defined but not callable", () => {
+		expect(
+			isModuleServer(new NotCallableServerModule(moduleMetadata, "normal")),
+		).toBe(false);
 	});
 
 	it("returns false when the module does not define createServer", () => {

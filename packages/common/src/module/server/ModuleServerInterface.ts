@@ -21,17 +21,11 @@ export interface ModuleServerInterface extends Module {
 }
 
 /**
- * Constructor interface signature
- * @see {@link https://www.typescriptlang.org/docs/handbook/interfaces.html#difference-between-the-static-and-instance-sides-of-classes}
- */
-export type ModuleServer = new () => ModuleServerInterface;
-
-/**
  * Checks if a package is a server one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
 export function isModuleServer(
 	module: Module,
 ): module is ModuleServerInterface {
-	return (module as ModuleServerInterface).createServer !== undefined;
+	return "createServer" in module && typeof module.createServer === "function";
 }

@@ -20,6 +20,10 @@ class OwnPropertyListenerModule extends Module {
 	notifyAnalysisDone = () => Promise.resolve(null);
 }
 
+class NotCallableListenerModule extends Module {
+	notifyAnalysisDone = "not a function";
+}
+
 class PlainModule extends Module {}
 
 describe("isModuleListener", () => {
@@ -33,6 +37,12 @@ describe("isModuleListener", () => {
 		expect(
 			isModuleListener(new OwnPropertyListenerModule(moduleMetadata, "normal")),
 		).toBe(true);
+	});
+
+	it("returns false when notifyAnalysisDone is defined but not callable", () => {
+		expect(
+			isModuleListener(new NotCallableListenerModule(moduleMetadata, "normal")),
+		).toBe(false);
 	});
 
 	it("returns false when the module does not define notifyAnalysisDone", () => {

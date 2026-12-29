@@ -23,18 +23,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      # moon gives .moon/toolchains.yml precedence over .prototools for the
-      # Node.js version used by tasks, so both files must be updated for the
-      # matrix to actually switch versions.
-      - name: Set Node.js version
-        run: |
-          sed -Ei 's/(node = ).*/\1"^${{ matrix.node_version }}"/' .prototools
-          sed -Ei "/^node:/,/^pnpm:/ s/(version: ).*/\1'^${{ matrix.node_version }}'/" .moon/toolchains.yml
-
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
         with:
-          auto-install: true
+          # Pin the matrix version before the toolchain is installed (see the
+          # action for why both .prototools and .moon/toolchains.yml are updated).
+          node_version: ${{ matrix.node_version }}
 
       - name: Verify Node.js version
         run: moon bin node

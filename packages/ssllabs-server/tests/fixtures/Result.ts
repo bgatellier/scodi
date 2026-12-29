@@ -7,7 +7,7 @@ import type {
 } from "@scodi/common";
 import { SsllabsServerGrade, SsllabsServerStatus } from "@scodi/common";
 
-export function generateMockEndpoint(
+function generateMockEndpoint(
 	grade: SsllabsServerGrade,
 ): SsllabsServerEndpoint {
 	return {

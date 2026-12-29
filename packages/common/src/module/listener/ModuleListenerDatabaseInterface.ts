@@ -11,12 +11,6 @@ export interface ModuleListenerDatabaseInterface
 }
 
 /**
- * Constructor interface signature
- * @see {@link https://www.typescriptlang.org/docs/handbook/interfaces.html#difference-between-the-static-and-instance-sides-of-classes}
- */
-export type ModuleListenerDatabase = new () => ModuleListenerDatabaseInterface;
-
-/**
  * Checks if a package is a database listener one.
  * @see {@link https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates | User-Defined Type Guards}
  */
@@ -24,9 +18,9 @@ export function isModuleListenerDatabase(
 	module: Module,
 ): module is ModuleListenerDatabaseInterface {
 	return (
-		(module as ModuleListenerDatabaseInterface).hasPendingMigrations !==
-			undefined &&
-		(module as ModuleListenerDatabaseInterface).runPendingMigrations !==
-			undefined
+		"hasPendingMigrations" in module &&
+		typeof module.hasPendingMigrations === "function" &&
+		"runPendingMigrations" in module &&
+		typeof module.runPendingMigrations === "function"
 	);
 }

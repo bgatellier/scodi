@@ -42,10 +42,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       # Keep the explicit install in this job: the sub-action invokes the
       # changesets CLI directly (node <cli bin>) and no moon task runs before
@@ -74,10 +72,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       # Keep the explicit install in this job: same reason as select-mode —
       # the sub-action runs `changeset version` directly and no moon task
@@ -115,10 +111,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Moon toolchain
-        uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
-        with:
-          auto-install: true
+      - name: Setup toolchain
+        uses: ./.github/actions/toolchain
 
       - name: Build packages
         # Only projects tagged both `package` and `publishable` are built.

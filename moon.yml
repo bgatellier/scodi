@@ -1,0 +1,32 @@
+# Root-level project: workspace-wide tasks that must run once for the whole
+# monorepo, not once per package.
+id: root
+
+tasks:
+  check:
+    # Biome checks the whole workspace from the root (workspace-wide globs in
+    # biome.jsonc), so it runs once here instead of once per package — each
+    # per-project run used to scan every package's files anyway.
+    command: biome check
+    inputs:
+    # The root project's default sources do not cover the packages, so declare
+    # them explicitly: any tracked file can affect the lint result. Moon
+    # respects .gitignore here, so node_modules/ and lib/ are not hashed.
+    - '**/*'
+    options:
+      runFromWorkspaceRoot: true
+  deadcode:
+    # Knip reports unused files, exports and dependencies. It loads the whole
+    # pnpm monorepo (configured in knip.jsonc at the workspace root), so it
+    # runs once from the workspace root with every package built: plugin
+    # config files it loads (e.g. mysql's mikro-orm.config.ts) import
+    # @scodi/common, which resolves through common's built lib/ output.
+    command: knip
+    args:
+    - --no-progress
+    deps:
+    # Every package tagged `package` must be built before knip runs.
+    - '#package:build'
+    options:
+      runFromWorkspaceRoot: true
+      cache: false
