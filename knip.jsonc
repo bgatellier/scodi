@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  // tsdown is invoked through the moon build task, which knip cannot see.
+  "ignoreDependencies": ["tsdown"],
   "workspaces": {
     ".": {
       // Generator templates are not part of any package.

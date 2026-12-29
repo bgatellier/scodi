@@ -24,6 +24,7 @@ scodi/
 │   ├── ssllabs-server/  # Analysis: Qualys SSL Labs Server
 │   └── mysql/           # Listener: stores results in MySQL
 ├── config/vitest/       # Shared Vitest configuration (@config/vitest)
+├── config/tsdown/       # Shared tsdown configuration (@config/tsdown)
 ├── docker/              # db, registry, scodi images
 ├── docs/                # Setup, package creation guides
 ├── templates/           # Templates for `moon generate package`
@@ -89,6 +90,7 @@ packages/<name>/
 ├── package.json
 ├── tsconfig.json  # Extends root config
 ├── tsconfig.build.json
+├── tsdown.config.ts # Re-exports @config/tsdown
 └── vitest.config.ts
 ```
 

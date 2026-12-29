@@ -1,4 +1,4 @@
-# Tasks for npm packages (tsc, vitest...).
+# Tasks for npm packages (tsdown, tsc, vitest...).
 inheritedBy:
   tag: package
 
@@ -11,10 +11,14 @@ tasks:
     options:
       cache: false
   build:
-    # Build mode (tsc --build): unlike `tsc --project`, it verifies that
-    # outputs actually exist before trusting its incremental .tsbuildinfo,
-    # so deleted or stale lib/ outputs are always re-emitted.
-    command: tsc --build tsconfig.build.json
+    # Bundle with tsdown (see each package's tsdown.config.ts): one minified
+    # lib/index.js plus a rolled-up lib/index.d.ts per entry. The .d.ts stays
+    # on disk for cross-package type-checking (compile task) but is excluded
+    # from the published tarball by the package.json "files" field, which only
+    # ships lib/**/*.js. Packages with an env schema also emit
+    # lib/envSchema.js, which the CLI's ModuleLoader imports by constructed
+    # path at runtime.
+    command: tsdown
     deps:
     # build dependent projects
     - ^:build
@@ -22,6 +26,7 @@ tasks:
     - src/**/*
     - package.json
     - tsconfig*.json
+    - tsdown.config.ts
     # Shared base config: changing it must invalidate the build cache.
     - /tsconfig.options.json
     outputs:
