@@ -1,0 +1,11 @@
+{
+    "name": "@config/tsdown",
+    "version": "0.0.0",
+    "type": "module",
+    "exports": {
+        ".": "./tsdown.config.js"
+    },
+    "devDependencies": {
+        "tsdown": "catalog:"
+    }
+}

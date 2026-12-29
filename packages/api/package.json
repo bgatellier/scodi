@@ -22,7 +22,7 @@
     "lib": "lib"
   },
   "files": [
-    "lib/**/*",
+    "lib/**/*.js",
     ".env.default"
   ],
   "dependencies": {
@@ -33,9 +33,11 @@
     "fastify": "catalog:"
   },
   "devDependencies": {
+    "@config/tsdown": "workspace:*",
     "@config/vitest": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

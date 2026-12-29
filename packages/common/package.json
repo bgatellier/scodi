@@ -28,7 +28,7 @@
     "lib": "lib"
   },
   "files": [
-    "lib/**/*"
+    "lib/**/*.js"
   ],
   "dependencies": {
     "@mikro-orm/core": "catalog:",
@@ -39,6 +39,7 @@
     "valibot": "catalog:"
   },
   "devDependencies": {
+    "@config/tsdown": "workspace:*",
     "@config/vitest": "workspace:*",
     "@fastify/cors": "catalog:",
     "@types/greenit-analysis-cli": "workspace:^",
@@ -46,6 +47,7 @@
     "@vitest/coverage-v8": "catalog:",
     "fastify": "catalog:",
     "lighthouse": "catalog:",
+    "tsdown": "catalog:",
     "type-fest": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
