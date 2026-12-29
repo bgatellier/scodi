@@ -30,7 +30,7 @@ runs:
         sed -Ei 's/(node = ).*/\1"^${{ inputs.node_version }}"/' .prototools
         sed -Ei "/^node:/,/^pnpm:/ s/(version: ).*/\1'^${{ inputs.node_version }}'/" .moon/toolchains.yml
 
-    - name: Setup Moon toolchain
-      uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+    - name: Setup proto and moon toolchains
+      uses: titon/setup-toolchain@c4aa12fe097d6e6170213db1e7dbe63ab1e23955 # v0.6.6
       with:
         auto-install: true
