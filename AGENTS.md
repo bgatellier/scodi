@@ -125,7 +125,7 @@ Renaming or moving the file breaks releases for every package.
 moon generate package   # then update package.json and src/envSchema.ts if needed
 moon sync projects
 pnpm install
-moon run <pkg>:build && moon run <pkg>:check && moon run <pkg>:test
+moon run <pkg>:build && moon run :check && moon run <pkg>:test
 ```
 
 See [docs/CREATE_NEW_PACKAGE.md](docs/CREATE_NEW_PACKAGE.md) for the full guide.

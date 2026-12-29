@@ -38,7 +38,7 @@
 
 6. Make sure everything is fine by building the package and running the _lint_ and _test_ steps:
    1. `moon run beat:build`
-   2. `moon run beat:check`
+   2. `moon run :check` (lints the whole workspace, root-level task)
    3. `moon run beat:test`
 
 The generated package builds and passes these checks. Implement the interface matching its `scodi.type` in `src/BeatModule.ts` to add the business logic. If you have difficulties, take a look at the existing packages for examples.

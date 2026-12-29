@@ -3,6 +3,18 @@
 id: root
 
 tasks:
+  check:
+    # Biome checks the whole workspace from the root (workspace-wide globs in
+    # biome.jsonc), so it runs once here instead of once per package — each
+    # per-project run used to scan every package's files anyway.
+    command: biome check
+    inputs:
+    # The root project's default sources do not cover the packages, so declare
+    # them explicitly: any tracked file can affect the lint result. Moon
+    # respects .gitignore here, so node_modules/ and lib/ are not hashed.
+    - '**/*'
+    options:
+      runFromWorkspaceRoot: true
   deadcode:
     # Knip reports unused files, exports and dependencies. It loads the whole
     # pnpm monorepo (configured in knip.jsonc at the workspace root), so it
