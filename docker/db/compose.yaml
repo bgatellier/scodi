@@ -6,7 +6,7 @@ name: scodi-db
 
 services:
   mysql:
-    image: mysql:5.7
+    image: mysql:5.7@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb
     container_name: scodi-mysql
     ports:
       - 3306:3306
