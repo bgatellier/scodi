@@ -6,7 +6,7 @@ name: scodi-registry
 
 services:
   verdaccio:
-    image: verdaccio/verdaccio:7
+    image: verdaccio/verdaccio:7@sha256:066adb1fff3cb19118d2a67165f59b12cf32b2d54fbe23b67f657dc65c9ed7d3
     container_name: scodi-verdaccio
     ports:
       - 4873:4873
